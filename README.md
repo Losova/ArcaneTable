@@ -1,70 +1,59 @@
 # Arcane Table
 
-Arcane Table is a static browser card tavern collection with three playable tables right now: `Arcane Table`, `Wizard Uno`, and `Wizard Spades`. The build includes one human wizard, three AI rivals, a wardrobe/customizer, local autosave, seeded and daily runs, replay modifiers, and a committed low-fi magical presentation.
+Arcane Table is a downloadable Windows card tavern collection with three playable tables right now: `Arcane Table`, `Wizard Uno`, and `Wizard Spades`. The build includes one human wizard, three AI rivals, a wardrobe/customizer, local autosave, seeded and daily runs, replay modifiers, and a committed low-fi magical presentation.
 
-## Run It
+## Download And Play
 
-Open [index.html](/Users/abiolabatiste/Documents/TRANSLATE%20APP/Wizard%20Poker/index.html) directly in a modern browser, or serve the folder with any tiny local server for the smoothest module loading experience.
+Use the GitHub Release download. No Supabase setup, no Vercel setup, no API keys, and no install command are required.
 
-Examples:
+1. Open the latest release on GitHub.
+2. Download `Arcane-Table-Windows-Portable.zip`.
+3. Extract the zip.
+4. Open the extracted folder.
+5. Run `Arcane Table.exe`.
 
-```bash
-python3 -m http.server
-```
+Release page:
 
-Then visit `http://localhost:8000`.
+[Arcane Table Releases](https://github.com/Losova/ArcaneTable/releases)
 
-## Deploy
+## Local Preview
 
-Recommended host: `Vercel`.
-
-Quick path:
-
-1. Create a GitHub repository and push this folder.
-2. Import that repo into Vercel.
-3. Deploy the root directory as a static site.
-4. Use the Vercel URL for your challenge submission.
-
-This project now includes:
-
-- [.gitignore](/Users/abiolabatiste/Documents/TRANSLATE%20APP/Wizard%20Poker/.gitignore) for a clean GitHub repo
-- [vercel.json](/Users/abiolabatiste/Documents/TRANSLATE%20APP/Wizard%20Poker/vercel.json) so Vercel treats the project as an explicit static deploy
-
-## Windows EXE
-
-The repo can also build a downloadable Windows installer with Electron.
-
-Local desktop preview:
+Developers can still run the desktop app locally:
 
 ```bash
 npm install
 npm run desktop
 ```
 
-Build a Windows installer:
+## Portable Windows Build
+
+Build the portable Windows app folder:
 
 ```bash
+npm install
 npm run build:win
 ```
 
-On GitHub, use the included `Build Windows EXE` workflow:
+The build output goes to `release/win-unpacked/`. Zip that folder to share it manually, or let GitHub Actions do it for you.
+
+On GitHub, use the included `Build Portable Windows Download` workflow:
 
 1. Push the repo to GitHub.
 2. Open `Actions`.
-3. Choose `Build Windows EXE`.
+3. Choose `Build Portable Windows Download`.
 4. Click `Run workflow`.
-5. Download the `Arcane-Table-Windows` artifact after the build finishes.
+5. Download the `Arcane-Table-Windows-Portable` artifact after the build finishes.
 
-To publish a public downloadable installer, push a version tag:
+To publish a public downloadable zip, push a version tag:
 
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.0.2
+git push origin v1.0.2
 ```
 
-GitHub Actions will build the Windows installer and attach the `.exe` to the GitHub Release for that tag.
+GitHub Actions will build `Arcane-Table-Windows-Portable.zip` and attach it to the GitHub Release for that tag.
 
-The generated installer is written to `release/` locally and uploaded as a GitHub Actions artifact in CI.
+Players only need to download the zip, extract it, and run `Arcane Table.exe`.
 
 ## Development
 
