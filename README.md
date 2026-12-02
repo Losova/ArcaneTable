@@ -18,7 +18,13 @@ Release page:
 
 ## Local Preview
 
-Developers can still run the desktop app locally:
+Run the browser version locally (zero build step):
+
+```bash
+npm run dev
+```
+
+Or run the Electron desktop app:
 
 ```bash
 npm install
@@ -59,17 +65,19 @@ Players only need to download the zip, extract it, and run `Arcane Table.exe`.
 
 This build is now set up as a cleaner `v1` foundation, not just a jam prototype.
 
-Core development additions:
+Core architecture:
 
-- [src/config.js](/Users/abiolabatiste/Documents/TRANSLATE%20APP/Wizard%20Poker/src/config.js) is the single source of truth for app metadata, versioning, and browser storage keys.
-- Local browser data is now stamped with storage metadata so future migrations have a safer place to start.
-- A lightweight browser console helper is available at `window.wizardTableDev` for inspection and quick iteration.
+- [src/config.js](./src/config.js) — app metadata, versioning, and browser storage keys.
+- [src/storage.js](./src/storage.js) — profile, settings, and run persistence with schema stamping.
+- [src/audio.js](./src/audio.js) — Web Audio synthesizer for card, chip, and spell effects.
+- [src/content/table-data.js](./src/content/table-data.js) and [src/content/ui-copy.js](./src/content/ui-copy.js) — shared deck rules, banter, tutorials, and onboarding copy.
+- `window.wizardTableDev` — lightweight browser console helper for inspecting state and testing runs.
 
 Useful local checks:
 
 ```bash
 npm run check
-npm run test:smoke
+npm test
 ```
 
 Expanded equivalents:

@@ -2,14 +2,14 @@ import * as THREE from "../vendor/three.module.js";
 import { DEFAULT_CUSTOMIZATION } from "./customization.js";
 import { SPELL_CATEGORY_COLORS } from "./spells.js";
 
-const RENDER_WIDTH = 720;
-const RENDER_HEIGHT = 540;
+const RENDER_WIDTH = 800;
+const RENDER_HEIGHT = 600;
 const CARD_WIDTH = 0.9;
 const CARD_HEIGHT = 1.28;
 const FOG_COLOR = 0x2b2331;
-const JITTER_SCALE = 0.58;
+const JITTER_SCALE = 0.34;
 const JITTER_QUANTIZE = 1 / 64;
-const JITTER_SPEED = 0.24;
+const JITTER_SPEED = 0.22;
 const HOVER_POP_Z = 0.72;
 const CAMERA_GLITCH_CHANCE = {
   normal: 0.015,
@@ -169,25 +169,33 @@ function createPixelCardTexture(card) {
 
   const rank = card.tempRank ?? card.rank;
   const symbol = card.symbol ?? "?";
-  const color = card.suit === "Flames" ? "#8d2c24" : "#281b18";
+  const suitColors = {
+    Flames: "#9e2a22",
+    Moons: "#223266",
+    Stars: "#8c5c12",
+    Tides: "#17635e",
+  };
+  const color = suitColors[card.suit] ?? "#281b18";
 
   ctx.fillStyle = "#f4e6bf";
   ctx.fillRect(8, 8, canvas.width - 16, canvas.height - 16);
+  ctx.strokeStyle = "#b9975b";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(11, 11, canvas.width - 22, canvas.height - 22);
   ctx.fillStyle = "#ead8a8";
-  for (let y = 16; y < 126; y += 12) {
-    ctx.fillRect(12, y, canvas.width - 24, 2);
+  for (let y = 20; y < 126; y += 14) {
+    ctx.fillRect(14, y, canvas.width - 28, 1);
   }
   ctx.fillStyle = "#fff6da";
-  ctx.fillRect(12, 12, canvas.width - 24, 22);
+  ctx.fillRect(13, 13, canvas.width - 26, 24);
   ctx.fillStyle = color;
 
-  drawPixelGlyph(ctx, rank, 16, 16, 4, color);
-  drawSuitGlyph(ctx, symbol, 58, 16, 4, color);
-  drawSuitGlyph(ctx, symbol, 28, 44, 8, color);
-  drawPixelGlyph(ctx, rank, 24, 94, 7, color);
+  drawPixelGlyph(ctx, rank, 17, 17, 3, color);
+  drawSuitGlyph(ctx, symbol, 62, 17, 4, color);
+  drawSuitGlyph(ctx, symbol, 30, 48, 8, color);
+  drawPixelGlyph(ctx, rank, 24, 96, 6, color);
   ctx.fillStyle = color;
-  ctx.fillRect(22, 126, 52, 4);
-  ctx.fillRect(28, 132, 40, 4);
+  ctx.fillRect(22, 128, 52, 3);
 
   if (card.wild) {
     ctx.fillStyle = "#ff7a3f";
@@ -199,15 +207,42 @@ function createPixelCardTexture(card) {
   return nearestTexture(canvas);
 }
 
+const PIXEL_FONT_3X5 = {
+  "0": ["111", "101", "101", "101", "111"],
+  "1": ["010", "110", "010", "010", "111"],
+  "2": ["111", "001", "111", "100", "111"],
+  "3": ["111", "001", "111", "001", "111"],
+  "4": ["101", "101", "111", "001", "001"],
+  "5": ["111", "100", "111", "001", "111"],
+  "6": ["111", "100", "111", "101", "111"],
+  "7": ["111", "001", "010", "010", "010"],
+  "8": ["111", "101", "111", "101", "111"],
+  "9": ["111", "101", "111", "001", "111"],
+  A: ["010", "101", "111", "101", "101"],
+  J: ["001", "001", "001", "101", "111"],
+  Q: ["111", "101", "101", "111", "001"],
+  K: ["101", "101", "110", "101", "101"],
+  W: ["101", "101", "111", "111", "101"],
+  S: ["111", "100", "111", "001", "111"],
+  R: ["110", "101", "110", "101", "101"],
+  "+": ["000", "010", "111", "010", "000"],
+  "?": ["111", "001", "011", "000", "010"],
+};
+
 function drawPixelGlyph(ctx, text, x, y, scale, color) {
   ctx.fillStyle = color;
-  const glyph = String(text);
+  const glyph = String(text).toUpperCase().slice(0, 3);
   for (let index = 0; index < glyph.length; index += 1) {
-    const code = glyph.charCodeAt(index);
-    for (let row = 0; row < 5; row += 1) {
+    const pattern = PIXEL_FONT_3X5[glyph[index]] ?? PIXEL_FONT_3X5["?"];
+    for (let row = 0; row < pattern.length; row += 1) {
       for (let col = 0; col < 3; col += 1) {
-        if ((code + row * 7 + col * 11) % 2 === 0) {
-          ctx.fillRect(x + index * scale * 4 + col * scale, y + row * scale, scale, scale);
+        if (pattern[row][col] === "1") {
+          ctx.fillRect(
+            x + index * scale * 4 + col * scale,
+            y + row * scale,
+            scale,
+            scale,
+          );
         }
       }
     }
@@ -238,20 +273,29 @@ function drawSuitGlyph(ctx, symbol, x, y, scale, color) {
 
 function createFeltTexture() {
   const canvas = document.createElement("canvas");
-  canvas.width = 32;
-  canvas.height = 32;
+  canvas.width = 64;
+  canvas.height = 64;
   const ctx = canvas.getContext("2d");
 
-  ctx.fillStyle = "#18593e";
-  ctx.fillRect(0, 0, 32, 32);
-  ctx.fillStyle = "#20694a";
-  for (let y = 0; y < 32; y += 4) {
-    for (let x = (y / 4) % 2 === 0 ? 0 : 2; x < 32; x += 4) {
+  ctx.fillStyle = "#154634";
+  ctx.fillRect(0, 0, 64, 64);
+
+  // Subtle PS2 woven baize dither pattern
+  for (let y = 0; y < 64; y += 2) {
+    for (let x = 0; x < 64; x += 2) {
+      const weave = (x + y) % 4 === 0;
+      ctx.fillStyle = weave ? "#1b5540" : "#123c2c";
       ctx.fillRect(x, y, 2, 2);
     }
   }
-  ctx.fillStyle = "#4fcf82";
-  ctx.fillRect(12, 12, 8, 8);
+
+  // Muted arcane brass filigree diamond at tile center
+  ctx.fillStyle = "rgba(212, 173, 94, 0.22)";
+  ctx.fillRect(30, 28, 4, 8);
+  ctx.fillRect(28, 30, 8, 4);
+  ctx.fillStyle = "rgba(90, 212, 164, 0.24)";
+  ctx.fillRect(31, 31, 2, 2);
+
   return nearestTexture(canvas);
 }
 
@@ -969,11 +1013,14 @@ export class TableRenderer {
   }
 
   buildEnvironment() {
-    this.ambientLight = new THREE.AmbientLight(0x8a7a92, 1.85);
+    this.ambientLight = new THREE.AmbientLight(0x8a7a92, 1.45);
     this.scene.add(this.ambientLight);
 
-    this.chandelierLight = new THREE.PointLight(0xffe2a3, 2.45, 20);
-    this.chandelierLight.position.set(0, 6.4, 0);
+    this.hemiLight = new THREE.HemisphereLight(0xffe6b8, 0x24162e, 0.85);
+    this.scene.add(this.hemiLight);
+
+    this.chandelierLight = new THREE.PointLight(0xffe2a3, 2.85, 22);
+    this.chandelierLight.position.set(0, 6.2, 0);
     this.scene.add(this.chandelierLight);
 
     this.backdropMaterial = new THREE.MeshBasicMaterial({
@@ -1040,6 +1087,35 @@ export class TableRenderer {
     this.felt.rotation.x = -Math.PI / 2;
     this.felt.position.y = 1.12;
     this.tableGroup.add(this.felt);
+
+    // Subtle brass arcane inlay rings on the felt
+    const innerInlay = new THREE.Mesh(
+      new THREE.RingGeometry(1.52, 1.6, 8),
+      new THREE.MeshBasicMaterial({
+        color: 0xd4ad5e,
+        transparent: true,
+        opacity: 0.34,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    );
+    innerInlay.rotation.x = -Math.PI / 2;
+    innerInlay.position.y = 1.126;
+    this.tableGroup.add(innerInlay);
+
+    const outerInlay = new THREE.Mesh(
+      new THREE.RingGeometry(2.96, 3.04, 8),
+      new THREE.MeshBasicMaterial({
+        color: 0xd4ad5e,
+        transparent: true,
+        opacity: 0.24,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    );
+    outerInlay.rotation.x = -Math.PI / 2;
+    outerInlay.position.y = 1.126;
+    this.tableGroup.add(outerInlay);
 
     this.rim = new THREE.Mesh(
       new THREE.CylinderGeometry(3.52, 3.72, 0.18, 8, 1, true).toNonIndexed(),
@@ -1130,19 +1206,71 @@ export class TableRenderer {
 
     const chandelier = new THREE.Group();
     const ball = new THREE.Mesh(
-      new THREE.SphereGeometry(0.45, 6, 4).toNonIndexed(),
-      flatMaterial(0xd9b36f),
+      new THREE.SphereGeometry(0.45, 8, 6).toNonIndexed(),
+      new THREE.MeshBasicMaterial({
+        color: 0xffe6a3,
+        toneMapped: false,
+      }),
+    );
+    const lanternCage = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.5, 0.42, 0.62, 6, 1, true).toNonIndexed(),
+      new THREE.MeshBasicMaterial({
+        color: 0x5c3e24,
+        wireframe: true,
+      }),
     );
     const stem = new THREE.Mesh(
       new THREE.CylinderGeometry(0.06, 0.06, 2.5, 6, 1, false).toNonIndexed(),
       flatMaterial(0x7d6747),
     );
     stem.position.y = 1.4;
-    chandelier.add(ball, stem);
+
+    // Soft PS2-style volumetric lantern beam pooling onto the table
+    const lightCone = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.48, 3.3, 3.8, 12, 1, true),
+      new THREE.MeshBasicMaterial({
+        color: 0xffd98a,
+        transparent: true,
+        opacity: 0.065,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        toneMapped: false,
+      }),
+    );
+    lightCone.position.y = -2.0;
+
+    chandelier.add(ball, lanternCage, stem, lightCone);
     chandelier.position.set(0, 4.8, 0);
     this.roomGroup.add(chandelier);
-    this.addJitterTarget(ball, 0.01);
-    this.addJitterTarget(stem, 0.01);
+    this.lanternCone = lightCone;
+    this.addJitterTarget(ball, 0.008);
+    this.addJitterTarget(stem, 0.008);
+
+    // Floating golden candlelit dust motes in the lantern cone
+    const moteCount = 42;
+    const motePositions = new Float32Array(moteCount * 3);
+    for (let i = 0; i < moteCount; i += 1) {
+      const angle = (i / moteCount) * Math.PI * 2 + i * 0.7;
+      const radius = 0.6 + ((i * 19) % 26) * 0.12;
+      motePositions[i * 3] = Math.cos(angle) * radius;
+      motePositions[i * 3 + 1] = 1.35 + ((i * 13) % 32) * 0.1;
+      motePositions[i * 3 + 2] = Math.sin(angle) * radius;
+    }
+    const moteGeometry = new THREE.BufferGeometry();
+    moteGeometry.setAttribute("position", new THREE.BufferAttribute(motePositions, 3));
+    const moteMaterial = new THREE.PointsMaterial({
+      color: 0xffe4a8,
+      size: 0.075,
+      transparent: true,
+      opacity: 0.48,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      toneMapped: false,
+    });
+    this.dustMotes = new THREE.Points(moteGeometry, moteMaterial);
+    this.roomGroup.add(this.dustMotes);
+
     this.applyTableTheme({ id: "backroom-tavern" });
   }
 
@@ -2036,6 +2164,21 @@ export class TableRenderer {
     };
     this.frame += 1;
 
+    // Gentle PS2 candlelight flicker and floating dust motes
+    if (!this.stableVisuals) {
+      const flicker = Math.sin(this.frame * 0.14) * 0.12 + Math.cos(this.frame * 0.31) * 0.07;
+      if (this.chandelierLight) {
+        this.chandelierLight.intensity = 2.85 + flicker;
+      }
+      if (this.lanternCone?.material) {
+        this.lanternCone.material.opacity = 0.062 + flicker * 0.03;
+      }
+      if (this.dustMotes) {
+        this.dustMotes.rotation.y += 0.0022;
+        this.dustMotes.position.y = Math.sin(this.frame * 0.04) * 0.12;
+      }
+    }
+
     if (this.glitchFrames > 0) {
       this.glitchFrames -= 1;
       if (this.glitchFrames === 0) {
@@ -2380,6 +2523,21 @@ export class WizardPreviewRenderer {
       return;
     }
     this.frame += 1;
+
+    // Gentle PS2 candlelight flicker and floating dust motes
+    if (!this.stableVisuals) {
+      const flicker = Math.sin(this.frame * 0.14) * 0.12 + Math.cos(this.frame * 0.31) * 0.07;
+      if (this.chandelierLight) {
+        this.chandelierLight.intensity = 2.85 + flicker;
+      }
+      if (this.lanternCone?.material) {
+        this.lanternCone.material.opacity = 0.062 + flicker * 0.03;
+      }
+      if (this.dustMotes) {
+        this.dustMotes.rotation.y += 0.0022;
+        this.dustMotes.position.y = Math.sin(this.frame * 0.04) * 0.12;
+      }
+    }
     this.renderFrame();
     requestAnimationFrame(this.loop);
   }

@@ -1,0 +1,772 @@
+/*
+ * Arcane Table — Candlelit Tavern & Brass Grimoire UI Overhaul
+ * Layered over style.css to preserve all layout grids, mode themes, and JS state hooks.
+ */
+
+:root {
+  --bg: #0f0b14;
+  --panel: rgba(20, 15, 25, 0.94);
+  --panel-elevated: rgba(29, 22, 35, 0.96);
+  --panel-border: rgba(206, 168, 96, 0.44);
+  --panel-border-strong: rgba(232, 195, 118, 0.78);
+  --brass: #d4ad5e;
+  --brass-bright: #f2d58b;
+  --brass-dim: rgba(212, 173, 94, 0.28);
+  --emerald-deep: #183a31;
+  --emerald-mid: #235849;
+  --emerald-bright: #5ad4a4;
+  --crimson-deep: #4c1b24;
+  --crimson-mid: #6e2634;
+  --crimson-bright: #f08a84;
+  --parchment-top: #f7ebd0;
+  --parchment-bot: #e3cc9d;
+  --ink: #24170f;
+  --text: #efe5cf;
+  --text-muted: #bfb29a;
+  --white: #fff9eb;
+}
+
+/* Ambient candlelit tavern backdrop */
+body {
+  background:
+    radial-gradient(circle at 24% 8%, rgba(212, 173, 94, 0.12), transparent 32%),
+    radial-gradient(circle at 78% 12%, rgba(120, 74, 168, 0.16), transparent 34%),
+    radial-gradient(circle at 50% 95%, rgba(35, 88, 73, 0.14), transparent 40%),
+    linear-gradient(180deg, #16101c 0%, #09070d 100%);
+}
+
+/* Clean scrollbars */
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: rgba(12, 9, 16, 0.65);
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(212, 173, 94, 0.35);
+  border-radius: 4px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 173, 94, 0.6);
+}
+
+/* Boot screen polish */
+.boot-screen {
+  cursor: pointer;
+  background:
+    radial-gradient(circle at 50% 35%, rgba(212, 173, 94, 0.14), transparent 42%),
+    linear-gradient(180deg, #16101b 0%, #07050a 100%);
+}
+
+.boot-logo {
+  border: 2px solid var(--brass);
+  border-radius: 6px;
+  background: linear-gradient(180deg, var(--parchment-top), var(--parchment-bot));
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(0, 0, 0, 0.8),
+    inset 0 0 0 4px rgba(102, 68, 30, 0.16);
+}
+
+/* Title screen overhaul */
+.title-screen {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(212, 173, 94, 0.12), transparent 44%),
+    radial-gradient(circle at 15% 80%, rgba(35, 88, 73, 0.14), transparent 38%),
+    rgba(8, 6, 12, 0.92);
+  backdrop-filter: blur(6px);
+}
+
+.title-screen__panel {
+  border: 1px solid var(--panel-border-strong);
+  border-radius: 10px;
+  background:
+    linear-gradient(180deg, rgba(28, 21, 34, 0.97) 0%, rgba(16, 12, 21, 0.98) 100%);
+  box-shadow:
+    0 28px 80px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(255, 241, 204, 0.14),
+    inset 0 0 0 6px rgba(10, 8, 14, 0.55),
+    inset 0 0 0 7px rgba(212, 173, 94, 0.16);
+}
+
+.title-screen h1 {
+  color: var(--brass-bright);
+  text-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.8),
+    0 0 28px rgba(212, 173, 94, 0.22);
+}
+
+.title-kicker {
+  color: var(--brass);
+  letter-spacing: 0.06em;
+}
+
+.title-copy,
+.title-note {
+  color: var(--text);
+}
+
+/* Compact subtle scroll cue pill instead of oversized banner */
+.title-scroll-cue {
+  width: auto;
+  margin: 4px auto 10px;
+  padding: 6px 16px;
+  border: 1px solid var(--brass-dim);
+  border-radius: 999px;
+  background: rgba(15, 11, 20, 0.7);
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+  transition: border-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+.title-scroll-cue:hover {
+  border-color: var(--brass);
+  color: var(--brass-bright);
+  transform: translateY(1px);
+}
+
+.title-showcase,
+.title-tables,
+.title-results,
+.title-profile,
+.title-advanced {
+  border: 1px solid var(--brass-dim);
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(35, 26, 43, 0.76), rgba(19, 14, 25, 0.88));
+  box-shadow: inset 0 1px 0 rgba(255, 240, 205, 0.08);
+}
+
+.title-showcase-stage {
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #271e35 0%, #100c17 100%);
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.65);
+}
+
+.table-card {
+  border: 1px solid rgba(212, 173, 94, 0.28);
+  border-radius: 7px;
+  background: linear-gradient(180deg, rgba(33, 25, 40, 0.88), rgba(20, 15, 26, 0.94));
+  transition:
+    border-color 160ms ease,
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    background 160ms ease;
+}
+
+.table-card:hover {
+  border-color: var(--brass);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+}
+
+.table-card.selected-target {
+  border-color: var(--brass-bright);
+  background:
+    radial-gradient(circle at top right, rgba(212, 173, 94, 0.2), transparent 55%),
+    linear-gradient(180deg, rgba(56, 42, 26, 0.9), rgba(28, 21, 16, 0.96));
+  box-shadow:
+    0 0 0 1px rgba(242, 213, 139, 0.4),
+    0 12px 26px rgba(0, 0, 0, 0.45);
+}
+
+.table-card strong {
+  color: var(--white);
+}
+
+.table-card.selected-target strong {
+  color: var(--brass-bright);
+}
+
+.table-card small {
+  color: var(--emerald-bright);
+  letter-spacing: 0.06em;
+}
+
+/* Unified tactile buttons */
+.action-button,
+.secondary-button {
+  border-radius: 6px;
+  letter-spacing: 0.04em;
+  transition:
+    transform 140ms ease,
+    box-shadow 160ms ease,
+    border-color 160ms ease,
+    background 160ms ease,
+    filter 140ms ease;
+}
+
+.action-button {
+  border: 1px solid var(--brass-bright);
+  background: linear-gradient(180deg, #d7b160 0%, #9b7330 100%);
+  color: #1c1209;
+  font-weight: 700;
+  text-shadow: 0 1px 0 rgba(255, 244, 212, 0.35);
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 248, 224, 0.45);
+}
+
+.action-button:not(:disabled):hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.48),
+    0 0 18px rgba(212, 173, 94, 0.25),
+    inset 0 1px 0 rgba(255, 248, 224, 0.55);
+}
+
+.action-button:disabled,
+.secondary-button:disabled {
+  opacity: 0.45;
+  filter: grayscale(0.35);
+  cursor: not-allowed;
+  transform: none;
+}
+
+.secondary-button {
+  border: 1px solid rgba(212, 173, 94, 0.36);
+  background: linear-gradient(180deg, rgba(41, 32, 48, 0.92), rgba(24, 18, 30, 0.96));
+  color: var(--text);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 240, 205, 0.08);
+}
+
+.secondary-button:not(:disabled):hover {
+  border-color: var(--brass-bright);
+  color: var(--brass-bright);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.42);
+}
+
+button:focus-visible,
+summary:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--brass-bright);
+  outline-offset: 2px;
+}
+
+/* Sleek single-row scene toolbar */
+.scene-header-box {
+  display: flex;
+  width: 100%;
+  max-width: none;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(28, 21, 34, 0.92), rgba(16, 12, 22, 0.94));
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 241, 204, 0.1);
+}
+
+.scene-header-copy {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.scene-header-copy span {
+  color: var(--brass);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+.scene-header-copy strong {
+  color: var(--white);
+  font-size: 1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.scene-tools {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.scene-tools .secondary-button {
+  min-height: 30px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.scene-wrap {
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.56),
+    inset 0 0 0 1px rgba(255, 241, 204, 0.08);
+}
+
+/* Right HUD Grimoire Sidebar */
+.hud {
+  overflow-y: auto;
+  gap: 10px;
+  border: 1px solid var(--panel-border-strong);
+  border-radius: 10px;
+  background:
+    linear-gradient(180deg, rgba(25, 19, 31, 0.96) 0%, rgba(14, 11, 19, 0.98) 100%);
+  box-shadow:
+    0 20px 52px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 241, 204, 0.12);
+}
+
+.hud > * {
+  flex: 0 0 auto;
+}
+
+.status-panel {
+  padding: 10px 12px;
+}
+
+.combat-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  overflow: visible;
+}
+
+/* Harmonize grimoire sidebar headings */
+.hud .panel-heading h2,
+.hud .panel-collapse-head span,
+.hud .panel-collapse-head strong {
+  font-family: "IM Fell English SC", "Cormorant Garamond", serif;
+  letter-spacing: 0.05em;
+}
+
+.hud .panel-heading h2 {
+  font-size: 1.15rem;
+  color: var(--brass-bright);
+  line-height: 1.15;
+}
+
+/* Clean Actions header */
+.combat-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.combat-head-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.combat-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  flex: 0 0 auto;
+}
+
+.combat-meta strong {
+  padding: 2px 8px;
+  border: 1px solid var(--brass-dim);
+  border-radius: 4px;
+  background: rgba(212, 173, 94, 0.12);
+  color: var(--brass-bright);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+/* Stack onboarding tip cleanly instead of squishing text into a narrow column */
+.onboarding-strip {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--panel-border);
+  border-radius: 7px;
+  background: linear-gradient(180deg, rgba(44, 33, 52, 0.84), rgba(22, 16, 28, 0.92));
+}
+
+.onboarding-strip__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.onboarding-strip__copy strong {
+  color: var(--brass-bright);
+  font-size: 0.92rem;
+}
+
+.onboarding-strip__copy span {
+  color: var(--text);
+  font-size: 0.86rem;
+  line-height: 1.35;
+}
+
+.onboarding-strip__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.onboarding-strip__actions button {
+  flex: 1 1 0;
+  min-height: 32px;
+  padding: 5px 10px;
+  font-size: 0.78rem;
+}
+
+/* Compact 3-column readout bar for State / Target / Spell */
+.action-readout {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 6px;
+}
+
+.action-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 6px;
+  text-align: center;
+}
+
+.action-chip span {
+  font-size: 0.64rem;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.action-chip strong {
+  font-size: 0.86rem;
+  line-height: 1.15;
+  color: var(--brass-bright);
+}
+
+/* Balanced actions grid */
+.actions-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.actions-grid .action-button {
+  min-height: 40px;
+  padding: 6px 6px;
+  font-size: 0.84rem;
+  line-height: 1.15;
+}
+
+.hud-bookhead {
+  border-bottom: 1px solid var(--brass-dim);
+  padding-bottom: 10px;
+}
+
+.hud-bookhead span {
+  color: var(--brass);
+  letter-spacing: 0.12em;
+}
+
+.hud-bookhead strong {
+  color: var(--brass-bright);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.7);
+}
+
+.panel {
+  border: 1px solid var(--brass-dim);
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(31, 24, 38, 0.84), rgba(18, 14, 24, 0.9));
+  box-shadow: inset 0 1px 0 rgba(255, 241, 204, 0.06);
+}
+
+.status-box,
+.meta-pill,
+.action-chip,
+.decision-focus,
+.latest-event-strip {
+  border: 1px solid rgba(212, 173, 94, 0.26);
+  border-radius: 6px;
+  background: rgba(14, 10, 19, 0.72);
+}
+
+.status-box.chips-box strong {
+  color: var(--brass-bright);
+}
+
+.status-box.turn-box strong {
+  color: var(--emerald-bright);
+}
+
+.decision-focus {
+  border-left: 3px solid var(--brass);
+  background: linear-gradient(90deg, rgba(212, 173, 94, 0.12), rgba(14, 10, 19, 0.78));
+}
+
+.decision-focus strong {
+  color: var(--brass-bright);
+}
+
+/* Tactile Parchment Card Tiles — centered playing card layout */
+.card-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 68px;
+  padding: 8px 6px;
+  text-align: center;
+  border: 1px solid #d9bc80;
+  border-radius: 7px;
+  background: linear-gradient(180deg, var(--parchment-top) 0%, var(--parchment-bot) 100%);
+  color: var(--ink);
+  box-shadow:
+    0 5px 14px rgba(0, 0, 0, 0.42),
+    inset 0 0 0 3px rgba(255, 250, 236, 0.55),
+    inset 0 0 0 4px rgba(122, 86, 40, 0.25);
+  transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+}
+
+.card-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--brass-bright);
+  box-shadow:
+    0 9px 20px rgba(0, 0, 0, 0.5),
+    0 0 12px rgba(212, 173, 94, 0.22),
+    inset 0 0 0 3px rgba(255, 250, 236, 0.65);
+}
+
+.card-tile .card-rank {
+  color: #1d1108;
+  font-family: "IM Fell English SC", "Cormorant Garamond", serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.card-tile .card-suit {
+  color: #4f3218;
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.card-tile .card-wild {
+  color: #7c4f21;
+  font-size: 0.82rem;
+  line-height: 1;
+}
+
+/* Arcane Indigo Card Backs */
+.card-tile.back {
+  border-color: rgba(164, 146, 212, 0.48);
+  background:
+    radial-gradient(circle at 50% 50%, rgba(92, 74, 152, 0.34), transparent 65%),
+    linear-gradient(180deg, #211d36 0%, #141124 100%);
+  color: #dcd2f0;
+  box-shadow:
+    0 5px 14px rgba(0, 0, 0, 0.44),
+    inset 0 0 0 3px rgba(15, 12, 28, 0.7),
+    inset 0 0 0 4px rgba(212, 173, 94, 0.28);
+}
+
+.card-tile.back .card-rank {
+  color: var(--brass-bright);
+  font-size: 1.1rem;
+}
+
+.card-tile.back .card-suit,
+.card-tile.back .card-wild {
+  color: #b7aed2;
+  font-size: 0.68rem;
+}
+
+/* Semantic Poker / Table Action Buttons */
+.actions-panel.active-turn {
+  border-color: rgba(90, 212, 164, 0.58);
+  box-shadow: 0 0 22px rgba(90, 212, 164, 0.12);
+}
+
+#check-button {
+  border-color: #5ad4a4;
+  background: linear-gradient(180deg, #296b57 0%, #194437 100%);
+  color: #effdf6;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+}
+
+#check-button:not(:disabled):hover {
+  background: linear-gradient(180deg, #328068 0%, #1f5343 100%);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 16px rgba(90, 212, 164, 0.25);
+}
+
+#raise-button {
+  border-color: var(--brass-bright);
+  background: linear-gradient(180deg, #d7b160 0%, #9b7330 100%);
+  color: #1c1209;
+}
+
+#fold-button,
+.action-button.danger {
+  border-color: #d97772;
+  background: linear-gradient(180deg, #7c2b38 0%, #4e1a24 100%);
+  color: #fff0ee;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+}
+
+#fold-button:not(:disabled):hover,
+.action-button.danger:not(:disabled):hover {
+  background: linear-gradient(180deg, #943444 0%, #61202c 100%);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 16px rgba(217, 119, 114, 0.25);
+}
+
+/* Spell Pouch Callout in Sidebar */
+.spell-pouch-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(212, 173, 94, 0.34);
+  border-radius: 7px;
+  background: linear-gradient(180deg, rgba(44, 31, 49, 0.72), rgba(22, 16, 29, 0.88));
+}
+
+.spell-pouch-note__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.spell-pouch-note__copy strong {
+  color: var(--brass-bright);
+  font-size: 0.9rem;
+}
+
+.spell-pouch-note__copy span {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+
+#open-spell-pouch-button {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 6px 12px;
+  white-space: nowrap;
+  font-size: 0.78rem;
+}
+
+/* Modals & Spell Pouch Overhaul */
+.overlay {
+  background: rgba(6, 4, 10, 0.78);
+  backdrop-filter: blur(5px);
+}
+
+.overlay-card {
+  border: 1px solid var(--panel-border-strong);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #22192b 0%, #130e1a 100%);
+  box-shadow:
+    0 28px 80px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(255, 241, 204, 0.14),
+    inset 0 0 0 5px rgba(10, 8, 14, 0.55),
+    inset 0 0 0 6px rgba(212, 173, 94, 0.18);
+}
+
+.overlay-card .panel-heading h2 {
+  color: var(--brass-bright);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+}
+
+/* Fix low-contrast dark-on-dark modal subtitles */
+.overlay-card .summary-copy,
+#spell-pouch-lead,
+#spell-draft-lead,
+#relic-lead,
+#wardrobe-lead,
+#uno-color-lead {
+  color: #e6dac0 !important;
+  opacity: 0.94;
+}
+
+/* Spell & Relic Cards inside Overlays */
+.spell-card,
+.spell-draft-entry,
+.relic-card {
+  border: 1px solid #d7b777;
+  border-left: 5px solid var(--spell-accent, var(--brass));
+  border-radius: 8px;
+  background: linear-gradient(180deg, var(--parchment-top) 0%, var(--parchment-bot) 100%);
+  color: var(--ink);
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 252, 242, 0.75);
+  transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+}
+
+.spell-card:hover,
+.spell-draft-entry:hover,
+.relic-card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.52),
+    0 0 16px rgba(212, 173, 94, 0.22);
+}
+
+.spell-card .action-button,
+.spell-card button,
+.spell-draft-entry button,
+.relic-card button {
+  border: 1px solid #593e1b;
+  background: linear-gradient(180deg, #3b2b20 0%, #241913 100%);
+  color: var(--brass-bright);
+  text-shadow: none;
+}
+
+.spell-card button:not(:disabled):hover,
+.spell-draft-entry button:not(:disabled):hover,
+.relic-card button:not(:disabled):hover {
+  border-color: var(--brass-bright);
+  background: linear-gradient(180deg, #523b28 0%, #302117 100%);
+  color: #fff6de;
+}
+
+.spell-draft-entry.selected-draft-card {
+  border-color: var(--emerald-bright);
+  box-shadow:
+    0 0 0 2px rgba(90, 212, 164, 0.55),
+    0 12px 28px rgba(0, 0, 0, 0.55);
+}
+
+/* Collapsible sections */
+.panel-collapsible summary {
+  color: var(--text);
+}
+
+.panel-collapsible[open] {
+  border-color: var(--panel-border);
+}
