@@ -8,7 +8,9 @@ The room uses low polygon geometry, locally generated textures and a 512 pixel r
 
 ![The moonlit tavern](docs/tavern.png)
 
-## Play version 1.2
+## Play version 1.2.1
+
+[Play on Duat Realm Studio](https://www.duatrealmstudio.com/arcane-table) · [Open the game in its own tab](https://losova.github.io/ArcaneTable/)
 
 Run `npm ci` and `npm run build`, then open `out/Arcane-Table.html` in a current browser. The file includes the game and Three.js. It needs no account or network connection. The browser uses a compact table if WebGL is unavailable.
 
@@ -21,10 +23,10 @@ Run `npm ci` and `npm run build`, then open `out/Arcane-Table.html` in a current
 
 ## Desktop downloads
 
-- [Mac for Apple silicon](https://github.com/Losova/ArcaneTable/releases/download/v1.2.0/Arcane-Table-Mac-arm64.zip) — extract the ZIP and open Arcane Table.app.
-- [Windows x64](https://github.com/Losova/ArcaneTable/releases/download/v1.2.0/Arcane-Table-Windows-x64.zip) — extract the entire ZIP and open Arcane Table.exe inside win-unpacked. Keep the folder together.
+- [Mac for Apple silicon](https://github.com/Losova/ArcaneTable/releases/download/v1.2.1/Arcane-Table-Mac-arm64.zip) — extract the ZIP and open Arcane Table.app.
+- [Windows x64](https://github.com/Losova/ArcaneTable/releases/download/v1.2.1/Arcane-Table-Windows-x64.zip) — extract the entire ZIP and open Arcane Table.exe inside win-unpacked. Keep the folder together.
 
-These builds have no verified publisher signature or Apple notarization. Your system may block launch. [Release notes and SHA-256 checksums](https://github.com/Losova/ArcaneTable/releases/tag/v1.2.0)
+These builds have no verified publisher signature or Apple notarization. Your system may block launch. [Release notes and SHA-256 checksums](https://github.com/Losova/ArcaneTable/releases/tag/v1.2.1)
 
 ## Local Preview
 
