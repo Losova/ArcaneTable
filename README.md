@@ -41,26 +41,23 @@ npm ci
 npm run desktop
 ```
 
-## Portable Windows Build
+## Desktop builds
 
-Build the portable Windows app folder:
+Use Node 24. Run `npm ci`, `npm audit`, `npm run check` and `npm test` before packaging.
+The builds check the contents of app.asar and the Electron security flags.
 
-```bash
-npm ci
-npm run build:win
-```
+- `npm run build:win` creates `release/Arcane Table-win32-x64/`. The Windows workflow launches the game and uploads a test ZIP.
+- `npm run build:mac` on macOS creates `release/Arcane Table-darwin-arm64/` with a local ad hoc signature.
 
-The build output goes to `release/win-unpacked/`. Zip that folder to share it manually, or let GitHub Actions do it for you.
+### Publisher signing
 
-On GitHub, use the included `Build Portable Windows Download` workflow:
+Use a trusted checkout on the signing machine. Keep credentials out of the repo.
+Signed builds use `release/pending/`. Publish only after the command exits successfully and prints “Verified publisher signature”.
 
-1. Push the repo to GitHub.
-2. Open `Actions`.
-3. Choose `Build Portable Windows Download`.
-4. Click `Run workflow`.
-5. Download the `Arcane-Table-Windows-Portable` artifact after the build finishes.
+- On macOS, set `MAC_IDENTITY` to the full Developer ID Application identity in Keychain and `NOTARY_PROFILE` to an existing notarytool Keychain profile. Run `npm run build:mac -- --signed`. The build submits the app for notarization, staples the ticket and runs Gatekeeper assessment. Package only the final .app with ditto.
+- On Windows, use a Developer PowerShell with SignTool on PATH and a trusted code signing certificate accessible in the current user's certificate store. Set `WIN_CERT_SHA1` to its thumbprint. Run `npm run build:win -- --signed`. SignTool signs Arcane Table.exe using SHA-256, requests a timestamp and verifies the signature. Keep all runtime files with the executable.
 
-The workflow only uploads a CI artifact. To publish, prepare a draft release at the tested commit, verify both desktop archives and attach them with SHA256SUMS.txt before publishing.
+Generate fresh checksums after signing. The CI workflow has no publishing credentials.
 
 ## Development
 

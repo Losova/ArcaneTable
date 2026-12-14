@@ -29,6 +29,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Audit build and runtime dependencies
+        run: npm audit
+
       - name: Check project
         run: npm run check
 
@@ -41,13 +44,27 @@ jobs:
       - name: Build portable Windows app
         run: npm run build:win
 
-      - name: Verify packaged game files
-        run: node scripts/verify-package.mjs release/win-unpacked/resources/app.asar
+      - name: Launch the Windows build with an isolated profile
+        shell: pwsh
+        run: |
+          $exe = Resolve-Path "release/Arcane Table-win32-x64/Arcane Table.exe"
+          $app = Start-Process -FilePath $exe -ArgumentList "--user-data-dir=`"$env:RUNNER_TEMP\arcane-profile`"" -PassThru
+          try {
+            for ($i = 0; $i -lt 40; $i++) {
+              Start-Sleep -Milliseconds 500
+              $app.Refresh()
+              if ($app.HasExited) { throw "Game exited during startup" }
+              if ($app.MainWindowTitle -like "*Arcane Table*" -and $app.Responding) { break }
+            }
+            if ($i -eq 40) { throw "No responsive game window" }
+          } finally {
+            if (!$app.HasExited) { $app.Kill($true) }
+          }
 
       - name: Create portable zip
         shell: pwsh
         run: |
-          Compress-Archive -Path "release/win-unpacked/*" -DestinationPath "release/Arcane-Table-Windows-Portable.zip" -Force
+          Compress-Archive -Path "release/Arcane Table-win32-x64/*" -DestinationPath "release/Arcane-Table-Windows-Portable.zip" -Force
 
       - name: Upload portable zip artifact
         uses: actions/upload-artifact@v4
