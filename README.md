@@ -1,10 +1,23 @@
 # Arcane Table
 
-Arcane Table is a downloadable Windows card tavern collection with three playable tables right now: `Arcane Table`, `Wizard Uno`, and `Wizard Spades`. The build includes one human wizard, three AI rivals, a wardrobe/customizer, local autosave, seeded and daily runs, replay modifiers, and a committed low-fi magical presentation.
+A single player card tavern with three wizard rivals, a wardrobe and local runs. Choose Rune Poker, Ninefold or Wizard Spades.
 
-## Download And Play
+![The moonlit tavern](docs/tavern.png)
 
-Use the GitHub Release download. No Supabase setup, no Vercel setup, no API keys, and no install command are required.
+## Play version 1.2
+
+Run `npm ci` and `npm run build`, then open `out/Arcane-Table.html` in a current browser. The file includes the game and Three.js. It needs no account or network connection. The browser uses a compact table if WebGL is unavailable.
+
+- **Three seals**. Win one hand at each table to earn 30 wardrobe gold once per profile. Gold only works inside the game.
+- **Ninefold**. Play a color or rank match, or use an Eclipse. Two numbers adding to nine reverse the direction, even across colors. For example, a Leaf 7 on a Gold 2 switches the table to Leaf and sends play back the other way.
+- **Controls**. Select a highlighted card and press Play. In Ninefold and Wizard Spades you can also use keys 1 through 9 for the first nine cards. Select a card again to play it. Change rival speed in Run options.
+- **Continue**. One unfinished run is saved per browser profile or desktop app. Keep the same browser and file location. Versions before 1.2 lack the random sequence position, so an older saved hand can resume with different future draws. Clearing local storage can erase progress.
+
+![A hand at the table](docs/hand.png)
+
+## Windows downloads
+
+Check the version of the download on the releases page. Older builds have different menus and rules.
 
 1. Open the latest release on GitHub.
 2. Download `Arcane-Table-Windows-Portable.zip`.
@@ -27,7 +40,7 @@ npm run dev
 Or run the Electron desktop app:
 
 ```bash
-npm install
+npm ci
 npm run desktop
 ```
 
@@ -36,7 +49,7 @@ npm run desktop
 Build the portable Windows app folder:
 
 ```bash
-npm install
+npm ci
 npm run build:win
 ```
 
@@ -53,8 +66,8 @@ On GitHub, use the included `Build Portable Windows Download` workflow:
 To publish a public downloadable zip, push a version tag:
 
 ```bash
-git tag v1.0.2
-git push origin v1.0.2
+git tag vX.Y.Z
+git push origin vX.Y.Z
 ```
 
 GitHub Actions will build `Arcane-Table-Windows-Portable.zip` and attach it to the GitHub Release for that tag.
@@ -63,7 +76,7 @@ Players only need to download the zip, extract it, and run `Arcane Table.exe`.
 
 ## Development
 
-This build is now set up as a cleaner `v1` foundation, not just a jam prototype.
+Use Node 24 for builds and tests.
 
 Core architecture:
 
@@ -71,7 +84,7 @@ Core architecture:
 - [src/storage.js](./src/storage.js) — profile, settings, and run persistence with schema stamping.
 - [src/audio.js](./src/audio.js) — Web Audio synthesizer for card, chip, and spell effects.
 - [src/content/table-data.js](./src/content/table-data.js) and [src/content/ui-copy.js](./src/content/ui-copy.js) — shared deck rules, banter, tutorials, and onboarding copy.
-- `window.wizardTableDev` — lightweight browser console helper for inspecting state and testing runs.
+- `window.wizardTableDev` — available in ?capture=1 as a browser console helper for inspecting state and testing runs.
 
 Useful local checks:
 
@@ -111,14 +124,14 @@ Version-one priorities from here:
 Start flow:
 
 1. Wait through the `WIZCORP ENTERTAINMENT` boot screen.
-2. Use `Choose Your Table` on the title screen to pick `Arcane Table`, `Wizard Uno`, or `Wizard Spades`.
+2. Use `Choose Your Table` on the title screen to pick `Arcane Table`, `Ninefold`, or `Wizard Spades`.
 3. Optionally set a seed, start the `Daily Run`, enable `Chaos Mode`, or enable debug tools.
 4. Press `PLAY` for a custom run or `DAILY RUN` for the date-seeded challenge.
 
 ## Tables
 
 - `Arcane Table`: 3-card poker-lite with betting, mana, and a 22-spell sabotage deck.
-- `Wizard Uno`: a cursed Uno ladder with one rotating magical table rule each hand.
+- `Ninefold`: a color and number game with one rotating magical table rule each hand.
 - `Wizard Spades`: a compact 3-trick Spades ladder with bidding, trump moons, and exact-contract scoring.
 
 ## How To Play
@@ -140,8 +153,8 @@ Start flow:
 - Solo wins now offer a relic draft: pick 1 passive bonus and carry it into later rounds of the run.
 - Fresh runs now begin with a short spell draft: pick 2 opening spells to guarantee in your first round spellbook.
 - The title screen now keeps a small local profile with run count, clears, wins, best streak, and your most recent tavern clear.
-- `Wizard Uno` uses a simpler action flow: play a valid card, draw once, or pass after drawing.
-- Each Uno hand now rolls 1 cursed rule such as `Echo Skip`, `Reverse Bloom`, or `Witch Tax`.
+- `Ninefold` uses a simpler action flow: play a valid card, draw once, or pass after drawing.
+- Each Ninefold hand now rolls 1 cursed rule such as `Echo Skip`, `Reverse Bloom`, or `Witch Tax`.
 
 ## Controls
 
@@ -153,7 +166,7 @@ Start flow:
 - `SETTINGS`: open the in-match settings drawer for sound, visual stability, flash reduction, UI scale, and a quick return home.
 - `CAM`: cycle the fixed PS2 camera angles.
 - `CHECK`, `RAISE`, `FOLD`: take your normal Poker turn action.
-- `PLAY`, `DRAW`, `PASS`: take your normal Uno turn action.
+- `PLAY`, `DRAW`, `PASS`: take your normal Ninefold turn action.
 - Spell `CAST` / `PICK`: cast an untargeted spell immediately or enter targeting mode for targeted spells.
 - `DEAL AGAIN` / `NEXT ROUND`: begin the next round after a result.
 - `CLAIM RELIC`: appears after a solo win when a relic draft is waiting.
@@ -254,7 +267,7 @@ UI support:
 - Title screen now also includes a `DAILY RUN` start path for a date-seeded challenge mode.
 - The title screen stores a lightweight local profile and remembers your most recent run clear.
 - The title screen can resume an unfinished run from local autosave.
-- The title screen includes `Choose Your Table`, with `Arcane Table`, `Wizard Uno`, and `Wizard Spades` currently playable.
+- The title screen includes `Choose Your Table`, with `Arcane Table`, `Ninefold`, and `Wizard Spades` currently playable.
 - Round transition banner between phases and end-of-round summary modal with streak tracking.
 - Each table now gets a stronger intro banner the first time you arrive there in a run.
 - Post-win relic drafting gives runs a stronger build identity without changing the core poker loop.
@@ -266,15 +279,15 @@ UI support:
 
 ## File Structure
 
-- [index.html](/Users/abiolabatiste/Documents/TRANSLATE%20APP/Wizard%20Poker/index.html): static shell, HUD regions, overlays, and start screen markup
-- [style.css](/Users/abiolabatiste/Documents/TRANSLATE%20APP/Wizard%20Poker/style.css): PS2 UI styling, overlay styles, responsive rules, and impact effects
-- [src/config.js](/Users/abiolabatiste/Documents/TRANSLATE%20APP/Wizard%20Poker/src/config.js): app metadata, build version, and storage-key definitions
-- [src/main.js](/Users/abiolabatiste/Documents/TRANSLATE%20APP/Wizard%20Poker/src/main.js): app bootstrap, audio hooks, title flow, and AI turn scheduling
-- [src/game.js](/Users/abiolabatiste/Documents/TRANSLATE%20APP/Wizard%20Poker/src/game.js): core game state, daily modifiers, relics, turn logic, round flow, summaries, streaks, and seeded randomness
-- [src/rendering.js](/Users/abiolabatiste/Documents/TRANSLATE%20APP/Wizard%20Poker/src/rendering.js): Three.js scene, low-res renderer, tokens, cards, VFX, and camera behavior
-- [src/ui.js](/Users/abiolabatiste/Documents/TRANSLATE%20APP/Wizard%20Poker/src/ui.js): DOM rendering, overlays, relic draft flow, targeting flow, and button wiring
-- [src/spells.js](/Users/abiolabatiste/Documents/TRANSLATE%20APP/Wizard%20Poker/src/spells.js): spell data model and spell effect implementations
-- [src/ai.js](/Users/abiolabatiste/Documents/TRANSLATE%20APP/Wizard%20Poker/src/ai.js): lightweight wizard personalities, betting heuristics, and spell selection
+- [index.html](./index.html): static shell, HUD regions, overlays, and start screen markup
+- [style.css](./style.css): PS2 UI styling, overlay styles, responsive rules, and impact effects
+- [src/config.js](./src/config.js): app metadata, build version, and storage-key definitions
+- [src/main.js](./src/main.js): app bootstrap, audio hooks, title flow, and AI turn scheduling
+- [src/game.js](./src/game.js): core game state, daily modifiers, relics, turn logic, round flow, summaries, streaks, and seeded randomness
+- [src/rendering.js](./src/rendering.js): Three.js scene, low-res renderer, tokens, cards, VFX, and camera behavior
+- [src/ui.js](./src/ui.js): DOM rendering, overlays, relic draft flow, targeting flow, and button wiring
+- [src/spells.js](./src/spells.js): spell data model and spell effect implementations
+- [src/ai.js](./src/ai.js): lightweight wizard personalities, betting heuristics, and spell selection
 
 ## Future Ideas
 

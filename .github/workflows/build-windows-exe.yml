@@ -17,11 +17,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
 
       - name: Install dependencies
@@ -30,8 +32,11 @@ jobs:
       - name: Check project
         run: npm run check
 
-      - name: Run smoke tests
-        run: npm run test:smoke
+      - name: Test saves and all three tables
+        run: npm test
+
+      - name: Build offline edition
+        run: npm run build
 
       - name: Build portable Windows app
         run: npm run build:win

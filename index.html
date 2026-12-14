@@ -9,28 +9,25 @@
       type="image/svg+xml"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2317101b'/%3E%3Crect x='14' y='8' width='36' height='48' rx='4' fill='%2323192c' stroke='%23d4af5a' stroke-width='2.5'/%3E%3Cpath d='M36 22a11 11 0 1 0 0 20 8.5 8.5 0 1 1 0-20Z' fill='%23ffd84d'/%3E%3C/svg%3E"
     />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=IM+Fell+English+SC&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap"
-      rel="stylesheet"
-    />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'"/>
     <link rel="stylesheet" href="./style.css" />
     <link rel="stylesheet" href="./src/styles/theme-overhaul.css" />
+  <link rel="stylesheet" href="./src/styles/night.css" />
   </head>
   <body>
     <div id="boot-screen" class="boot-screen">
       <div class="boot-logo">
         <div class="boot-mark" aria-hidden="true"></div>
-        <h1>WIZCORP ENTERTAINMENT</h1>
-        <p>Tavern ledger check........ok</p>
-        <p>Opening the backroom rulebook</p>
+        <h1>ARCANE TABLE</h1>
+        <p>Duat Realm Studio</p>
+        <p>Taking seats at the tavern</p>
         <p style="opacity:0.62;font-size:0.75em;margin-top:12px;">Click or press any key to skip</p>
       </div>
     </div>
 
     <div id="title-screen" class="title-screen">
       <div class="title-screen__panel">
+        <span class="inn-sign">✦ &nbsp; Duat Realm Studio &nbsp; ✦</span>
         <p id="title-kicker" class="title-kicker">The original backroom table. Three rivals. One suspicious pot.</p>
         <h1 id="title-heading">ARCANE TABLE</h1>
         <p id="title-copy" class="title-copy">Bluff, bet, spend mana, and survive the loudest table in the tavern.</p>
@@ -41,14 +38,14 @@
         <section id="title-first-run-guide" class="title-first-run-guide hidden">
           <div class="title-first-run-guide__copy">
             <strong>Start here</strong>
-            <span>Pick a table, press Play, then watch your cards on the right. In Arcane Table, your spells live in the pouch by your wizard's right hand.</span>
+            <span>Choose a table and press Play. Daily runs use the same deal all day.</span>
           </div>
           <button id="title-first-run-dismiss" class="secondary-button" type="button">Got it</button>
         </section>
 
         <section class="title-showcase">
           <div class="title-showcase-copy">
-            <span class="title-showcase-kicker">Tonight's look</span>
+            <span class="title-showcase-kicker">Your wizard</span>
             <strong id="title-showcase-name">Backroom fit</strong>
             <p id="title-showcase-copy">Your current wizard fit is waiting by the felt, acting like this room belongs to them.</p>
           </div>
@@ -64,24 +61,24 @@
           </div>
           <div id="table-grid" class="table-grid">
             <button class="table-card selected-target" type="button" data-table-game="poker" data-table-tone="poker">
-              <strong>Arcane Table</strong>
-              <span>Bluff, bet, and sabotage the tavern.</span>
+              <strong>Rune Poker</strong>
+              <span>Bet, bluff and cast spells.</span>
               <small>Playable now</small>
             </button>
             <button class="table-card" type="button" data-table-game="uno" data-table-tone="uno">
-              <strong>Wizard Uno</strong>
-              <span>Curse colors and end friendships fast.</span>
+              <strong>Ninefold</strong>
+              <span>Pair numbers to nine.</span>
               <small>Playable now</small>
             </button>
             <button class="table-card" type="button" data-table-game="spades" data-table-tone="spades">
               <strong>Wizard Spades</strong>
-              <span>Bid sharply and let trump do the damage.</span>
+              <span>Call your tricks. Moons rule.</span>
               <small>Playable now</small>
             </button>
           </div>
         </section>
 
-        <div class="title-actions">
+        <div id="seals"></div><div class="title-actions">
           <button id="start-button" class="action-button">Play</button>
           <button id="continue-button" class="secondary-button hidden">Continue run</button>
           <button id="daily-button" class="action-button">Daily run</button>
@@ -111,14 +108,15 @@
         </div>
 
         <details class="title-advanced">
-          <summary>Advanced options</summary>
+          <summary>Run options &amp; sound</summary>
           <div class="title-options">
             <label class="option-stack">
-              <span>Test seed</span>
-              <input id="seed-input" type="text" maxlength="32" placeholder="AUTO" />
+              <span>Replay seed</span>
+              <input id="seed-input" type="text" maxlength="32" placeholder="Random" />
             </label>
             <label class="option-stack">
-              <span>Text size</span>
+              <span>Rival speed</span><select id="pace"><option value="1">Normal</option><option value="2">Fast</option><option value="4">Lightning</option></select></label>
+            <label class="option-stack"><span>Text size</span>
               <select id="ui-scale-select">
                 <option value="normal">Normal</option>
                 <option value="large">Large</option>
@@ -287,7 +285,8 @@
         <p class="summary-copy settings-lead">Keep the table readable, calm, and easy to steer.</p>
         <div class="title-options settings-options">
           <label class="option-stack">
-            <span>Text size</span>
+            <span>Rival speed</span><select id="pace"><option value="1">Normal</option><option value="2">Fast</option><option value="4">Lightning</option></select></label>
+            <label class="option-stack"><span>Text size</span>
             <select id="match-ui-scale-select">
               <option value="normal">Normal</option>
               <option value="large">Large</option>
@@ -339,7 +338,7 @@
         <div class="scene-header-box">
           <div class="scene-header-copy">
             <span>TABLE</span>
-            <strong>Keep the middle clear</strong>
+            <strong>Arcane Table</strong>
           </div>
           <div class="scene-tools">
             <button id="camera-button" class="secondary-button">Camera</button>
@@ -362,8 +361,8 @@
 
       <aside class="hud">
         <div class="hud-bookhead">
-          <span>YOUR GUIDE</span>
-          <strong>Arcane Table Notes</strong>
+          <span>TAVERN</span>
+          <strong>Your hand</strong>
         </div>
 
         <section class="panel status-panel">

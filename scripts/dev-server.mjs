@@ -24,7 +24,8 @@ const server = http.createServer((req, res) => {
   const relativePath = cleanUrl === "/" ? "index.html" : cleanUrl.replace(/^\/+/, "");
   const filePath = path.resolve(ROOT, relativePath);
 
-  if (!filePath.startsWith(ROOT)) {
+  if (!["index.html","style.css","vendor/three.module.js"].includes(relativePath) &&
+    !(relativePath.startsWith("src/") && filePath.startsWith(path.join(ROOT,"src")+path.sep) && /\.(js|css)$/.test(filePath))) {
     res.writeHead(403);
     res.end("Forbidden");
     return;

@@ -1,4 +1,4 @@
-const { app, BrowserWindow, shell } = require("electron");
+const { app, BrowserWindow } = require("electron");
 const path = require("node:path");
 
 const createWindow = () => {
@@ -17,8 +17,9 @@ const createWindow = () => {
     }
   });
 
-  window.webContents.setWindowOpenHandler(({ url }) => {
-    shell.openExternal(url);
+  window.webContents.on("will-navigate",event=>event.preventDefault());
+  window.webContents.session.setPermissionRequestHandler((_wc,_perm,reply)=>reply(false));
+  window.webContents.setWindowOpenHandler(() => {
     return { action: "deny" };
   });
 

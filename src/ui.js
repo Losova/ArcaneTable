@@ -45,7 +45,7 @@ function cardTileMarkup(card) {
   }
 
   return `
-    <article class="card-tile">
+    <article class="card-tile" data-suit="${card.suit}">
       <span class="card-rank">${card.tempRank ?? card.rank}</span>
       <span class="card-suit">${card.suit}</span>
       <span class="card-wild">${card.wild ? "Wild" : card.symbol}</span>
@@ -106,7 +106,7 @@ function spellDraftEntryMarkup(spell, { actionLabel = "Pick", selected = false }
       </div>
       <p>${summary}</p>
       ${spell.backfireNote ? `<small class="spell-draft-entry__warning">Backfire: ${spell.backfireNote}</small>` : ""}
-      <button class="action-button" type="button">${actionLabel}</button>
+      <button class="action-button" type="button" aria-pressed="${selected}">${actionLabel}</button>
     </article>
   `;
 }
@@ -124,7 +124,7 @@ function spellSigil(category) {
 
 function spellSummaryText(description) {
   const cleaned = description.replace(/^Patch note:\s*/i, "").trim();
-  return cleaned.length > 58 ? `${cleaned.slice(0, 55)}...` : cleaned;
+  return cleaned;
 }
 
 function compactSpellName(name) {
@@ -279,7 +279,7 @@ function unoDecisionFocus(state, { humanTurn, selectedCard }) {
   }
   return {
     title: "Match the discard",
-    copy: `Play a ${state.unoCurrentColor} card or a matching value. If nothing fits, draw once.`,
+    copy: `Match ${state.unoCurrentColor} or rank.${/^[0-9]$/.test(state.communitySlots[0]?.rank)?" Play "+(9-Number(state.communitySlots[0].rank))+" to reverse.":""} Draw once if stuck.`,
   };
 }
 
@@ -712,8 +712,8 @@ export class UIController {
     this.resumeSnapshot = null;
     this.selectedUnoCardIndex = null;
     this.selectedSpadesCardIndex = null;
-    this.titlePreviewRenderer = this.titleWizardPreview ? new WizardPreviewRenderer(this.titleWizardPreview, { creepy: false }) : null;
-    this.wardrobePreviewRenderer = this.wardrobePreview ? new WizardPreviewRenderer(this.wardrobePreview, { creepy: true }) : null;
+    this.titlePreviewRenderer = this.titleWizardPreview && !document.body.classList.contains("flat") ? new WizardPreviewRenderer(this.titleWizardPreview, { creepy: false }) : null;
+    this.wardrobePreviewRenderer = this.wardrobePreview && !document.body.classList.contains("flat") ? new WizardPreviewRenderer(this.wardrobePreview, { creepy: true }) : null;
 
     this.roundLabel = document.getElementById("round-label");
     this.phaseLabel = document.getElementById("phase-label");
@@ -873,7 +873,7 @@ export class UIController {
   }
 
   getActiveGameId() {
-    if (this.game?.state?.started) {
+    if (!this.titleVisible && this.game?.state?.started) {
       return this.game.state.gameType;
     }
     return this.selectedTitleGame;
@@ -946,7 +946,7 @@ export class UIController {
   scrollTitleToTop() {
     this.titleScreen?.scrollTo?.({ top: 0, left: 0, behavior: "auto" });
     this.titleScreenPanel?.scrollTo?.({ top: 0, left: 0, behavior: "auto" });
-    this.titleHeading?.scrollIntoView?.({ block: "start", inline: "nearest" });
+
   }
 
   getSelectedTitleGame() {
@@ -961,28 +961,29 @@ export class UIController {
   refreshTitleGameUI() {
     const selectedGame = this.getSelectedTitleGame();
     const hasFinish = Boolean(this.latestRunFinish);
-    document.body.dataset.gameMode = selectedGame.id;
+    if(this.titleVisible)document.body.dataset.gameMode = selectedGame.id;
 
     for (const button of this.tableGrid?.querySelectorAll("[data-table-game]") ?? []) {
       const game = TITLE_TABLE_GAMES[button.dataset.tableGame] ?? TITLE_TABLE_GAMES.poker;
       button.classList.toggle("selected-target", button.dataset.tableGame === selectedGame.id);
       button.classList.toggle("coming-soon", !game.playable);
+      button.setAttribute("aria-pressed",String(game.id===selectedGame.id));
     }
 
     if (this.tableSelectionHeadline) {
       this.tableSelectionHeadline.textContent = selectedGame.name;
     }
     if (this.titleHeading) {
-      this.titleHeading.textContent = selectedGame.name;
+      this.titleHeading.textContent = "Arcane Table";
     }
 
     this.startButton.disabled = !selectedGame.playable;
     this.dailyButton.disabled = !selectedGame.playable;
     this.dailyButton.classList.toggle("hidden", !selectedGame.playable);
 
-    this.startButton.textContent = hasFinish ? "Run it back" : "Play";
+    this.startButton.textContent = hasFinish ? "Run it back" : "Play " + (selectedGame.id==="poker"?"Rune Poker":selectedGame.name);
     const resumeGameType = this.resumeSnapshot?.state?.gameType === "uno"
-      ? "Wizard Uno"
+      ? "Ninefold"
       : this.resumeSnapshot?.state?.gameType === "spades"
         ? "Wizard Spades"
         : "Arcane Table";
@@ -1201,6 +1202,7 @@ export class UIController {
     };
     const style = resolveCustomizationStyle(equipped);
     Object.assign(style, data?.customizationOverrides ?? {});
+    if(!this.titlePreviewRenderer)drawWizardMannequin(this.titleWizardPreview,style);
     this.titlePreviewRenderer?.setStyle(style);
     const flavor = getWizardLoadoutFlavor(equipped, data?.customizationOverrides ?? {});
     const robeItem = getCosmeticItem(equipped.robe);
@@ -1215,7 +1217,7 @@ export class UIController {
     }
     if (this.titleShowcaseCopy) {
       const aside = flavor.aside?.[0] ? ` ${flavor.aside[0]}` : "";
-      this.titleShowcaseCopy.textContent = `${playerName} waits by the felt in ${robeItem?.name ?? "Backroom Robe"} and ${hatItem?.name ?? "Backroom Cone"}, while ${flavor.wardrobe.shopIntro.toLowerCase()}${aside}`;
+      this.titleShowcaseCopy.textContent = `${data?.gold??0} gold  ·  ${data?.totalRoundWins??0} hands won`;
     }
     this.titleShowcaseStage?.setAttribute("data-frame", style.mirrorFrame ?? "brass");
   }
@@ -1224,7 +1226,7 @@ export class UIController {
     const runClear = Boolean(summary?.tableAdvance?.clearedRun);
     if (runClear) {
       const modeLabel = summary.gameType === "uno"
-        ? "Wizard Uno"
+        ? "Ninefold"
         : summary.gameType === "spades"
           ? "Wizard Spades"
           : "Arcane Table";
@@ -1426,8 +1428,8 @@ export class UIController {
       ["Opening Draft", "At the start of a fresh run, pick 2 spells to guarantee in your first hand."],
       ["Starter Loadout", "A small starting perk that gives the run an identity before the first hand even starts."],
       ["Double or Nothing", "Higher stakes and a louder table. If you lose a hand, the run dies on the spot."],
-      ["Wild Color", "In Wizard Uno, Wild and +4 cards let you choose the live color for the whole table."],
-      ["Draw Rule", "In Wizard Uno, you can draw once per turn. After that, either play the new card if it fits or pass."],
+      ["Wild Color", "In Ninefold, Wild and +4 cards let you choose the live color for the whole table."],
+      ["Draw Rule", "In Ninefold, you can draw once per turn. After that, either play the new card if it fits or pass."],
       ["Wizard Spades", "A compact 3-card Spades table. Bid first, follow suit if you can, and remember that Moons are trump."],
     ];
 
@@ -1454,6 +1456,7 @@ export class UIController {
   showTitleScreen(visible) {
     this.titleVisible = visible;
     this.titleScreen.classList.toggle("hidden", !visible);
+    document.querySelector(".app-shell").inert=visible;
     this.titleScrollCue?.classList.toggle("hidden", !visible);
     if (visible) {
       this.updateTitleReturnState();
@@ -1568,6 +1571,7 @@ export class UIController {
     const loadoutFlavor = getWizardLoadoutFlavor(equipped, overrides);
     const wardrobeFlavor = getFamiliarBoutiqueFlavor(style);
 
+    if(!this.wardrobePreviewRenderer)drawWizardMannequin(this.wardrobePreview,style,"wardrobe");
     this.wardrobePreviewRenderer?.setStyle(style);
     this.wardrobeStage?.setAttribute("data-frame", style.mirrorFrame ?? "brass");
     this.titleShowcaseStage?.setAttribute("data-frame", style.mirrorFrame ?? "brass");
@@ -1998,7 +2002,7 @@ export class UIController {
           ? "Table Problem"
           : "Suspicious Visitor";
       const clearLead = isUno
-        ? "Wizard Uno cleared"
+        ? "Ninefold cleared"
         : isSpades
           ? "Wizard Spades cleared"
           : "Arcane Table cleared";
@@ -2015,7 +2019,7 @@ export class UIController {
           </div>
           <div class="round-summary-line"><strong>Cleared</strong><span>All 3 tables</span></div>
           <div class="round-summary-line"><strong>Best streak</strong><span>${summary.bestStreak}</span></div>
-          <div class="round-summary-line"><strong>${isUno ? "Final table" : isSpades ? "Final score" : "Final pot"}</strong><span>${isUno ? (summary.tableName ?? "Wizard Uno") : isSpades ? `${summary.pot} points` : `${summary.pot} real / ${summary.fakePot} fake`}</span></div>
+          <div class="round-summary-line"><strong>${isUno ? "Final table" : isSpades ? "Final score" : "Final pot"}</strong><span>${isUno ? (summary.tableName ?? "Ninefold") : isSpades ? `${summary.pot} points` : `${summary.pot} real / ${summary.fakePot} fake`}</span></div>
           <div class="round-summary-line"><strong>Winners</strong><span>${winners || "No winner recorded."}</span></div>
           <div class="round-summary-line"><strong>Next move</strong><span>Run it back or head home with the story.</span></div>
         </div>
@@ -2024,7 +2028,7 @@ export class UIController {
       this.summaryMenuButton.textContent = "Home";
     } else if (summary.runFailed) {
       const bustedLead = isUno
-        ? "Wizard Uno run busted"
+        ? "Ninefold run busted"
         : isSpades
           ? "Wizard Spades run busted"
           : "Arcane Table run busted";
@@ -2052,7 +2056,7 @@ export class UIController {
         <div class="round-summary-grid">
           <div class="summary-banner ${summary.humanResult === "won" ? "win" : summary.humanResult === "tied" ? "tie" : "loss"}">
             <strong>${summary.humanResult === "won"
-              ? (isUno ? `${getVictoryTitleFlavor(selectedTitleId, false)} / UNO` : isSpades ? `${getVictoryTitleFlavor(selectedTitleId, false)} / SPADES` : getVictoryTitleFlavor(selectedTitleId, false))
+              ? (isUno ? `${getVictoryTitleFlavor(selectedTitleId, false)} / NINEFOLD` : isSpades ? `${getVictoryTitleFlavor(selectedTitleId, false)} / SPADES` : getVictoryTitleFlavor(selectedTitleId, false))
               : summary.title}</strong>
             <p>${summary.message}</p>
           </div>
@@ -2163,11 +2167,16 @@ export class UIController {
     return markup
       .replace('class="card-tile', `class="card-tile${classInsert}`)
       .replace('class="community-tile', `class="community-tile${classInsert}`)
-      .replace("<article ", `<article ${attr} `);
+      .replace("<article ", `<article ${targetable?'tabindex="0" role="button"':""} ${attr} `);
   }
 
   render(state) {
     document.body.dataset.gameMode = state.gameType;
+    this.potLabel.previousElementSibling.textContent = ({poker:"Pot",uno:"Deck",spades:"Trick"})[state.gameType];
+    document.querySelector(".scene-header-copy strong").textContent = ({poker:"Rune Poker",uno:"Ninefold",spades:"Wizard Spades"})[state.gameType];
+    document.querySelector(".hud-bookhead strong").textContent = "Hand "+state.round;
+    document.querySelector(".hud-bookhead span").textContent = state.currentTable?.name||"Tavern";
+    document.body.dataset.move = state.currentPlayerId==="human"?"you":"wait";
     const human = state.players.find((player) => player.id === "human");
     const currentPlayer = state.players.find((player) => player.id === state.currentPlayerId);
     const fakePotSuffix = state.fakePot > 0 ? ` / FAKE ${state.fakePot}` : "";
@@ -2512,7 +2521,7 @@ export class UIController {
       this.showUnoColorPicker(false);
     }
     this.roundLabel.textContent = `${state.round}`;
-    this.phaseLabel.textContent = "Wizard Uno";
+    this.phaseLabel.textContent = "Ninefold";
     this.potLabel.textContent = `${state.deckRemaining ?? 0}`;
     this.recordLabel.textContent = `${state.match.humanWins}-${state.match.humanLosses}-${state.match.humanTies}`;
     this.streakLabel.textContent = `${state.match.winStreak} / ${state.match.bestStreak}`;
@@ -2548,7 +2557,7 @@ export class UIController {
     this.runModeLabel.textContent = `${state.currentTable.index + 1}/${state.currentTable.total} ${state.currentTable.name}`;
     this.dailyModList.innerHTML = [
       `<span class="tag">${state.currentTable.name}</span>`,
-      `<span class="tag">Wizard Uno</span>`,
+      `<span class="tag">Ninefold</span>`,
       state.unoModifier ? `<span class="tag">${state.unoModifier.name}</span>` : "",
       state.doubleOrNothing ? `<span class="tag">Double or Nothing</span>` : "",
       state.starterLoadout?.name ? `<span class="tag">${state.starterLoadout.name}</span>` : "",
@@ -2572,7 +2581,7 @@ export class UIController {
           tags.push(`<span class="tag good">${player.id === "human" ? "Your turn" : "Playing now"}</span>`);
         }
         if (player.roundResult === "won") {
-          tags.push(`<span class="tag good">UNO</span>`);
+          tags.push(`<span class="tag good">Last card</span>`);
         }
         if (player.roundResult === "lost") {
           tags.push(`<span class="tag bad">Still holding</span>`);
@@ -2638,12 +2647,12 @@ export class UIController {
       }
       if (this.spellPouchNoteCopy) {
         this.spellPouchNoteCopy.textContent = state.unoHasDrawnThisTurn
-          ? "Wizard Uno uses the cards in your hand. Play the new match or pass."
-          : (state.unoModifier?.description ?? "Wizard Uno uses your hand instead of a spell pouch.");
+          ? "Ninefold uses the cards in your hand. Play the new match or pass."
+          : (state.unoModifier?.description ?? "Ninefold uses your hand instead of a spell pouch.");
       }
       if (this.openSpellPouchButton) {
         this.openSpellPouchButton.disabled = true;
-        this.openSpellPouchButton.textContent = "Uno table";
+        this.openSpellPouchButton.textContent = "Ninefold table";
         this.openSpellPouchButton.classList.remove("pulse-action");
       }
     }
@@ -2652,6 +2661,7 @@ export class UIController {
 
     for (const tile of this.handCards.querySelectorAll("[data-uno-hand-index]")) {
       tile.addEventListener("click", () => {
+        if (!humanTurn || !tile.classList.contains("targetable")) return;
         const index = Number(tile.dataset.unoHandIndex);
         if (this.selectedUnoCardIndex === index) {
           this.tryPlaySelectedUnoCard();
@@ -2862,6 +2872,7 @@ export class UIController {
 
     for (const tile of this.handCards.querySelectorAll("[data-spades-hand-index]")) {
       tile.addEventListener("click", () => {
+        if (!humanTurn || !tile.classList.contains("targetable")) return;
         const index = Number(tile.dataset.spadesHandIndex);
         if (state.spadesPhase !== "playing") {
           return;

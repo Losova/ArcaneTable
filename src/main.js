@@ -1,3 +1,4 @@
+import {showSeals,recordSeal,plainText} from "./night.js";
 import {
   chooseAiAction,
   chooseAiSpadesAction,
@@ -39,7 +40,28 @@ const bootScreen = document.getElementById("boot-screen");
 const buildStamp = document.getElementById("build-stamp");
 const body = document.body;
 
-const renderer = new TableRenderer(canvas, floatingTextLayer);
+function initTable(){
+  try {return new TableRenderer(canvas, floatingTextLayer)}
+  catch{
+    body.classList.add("flat")
+    const list=document.createElement("div")
+    list.className="flat-table"
+    canvas.replaceWith(list)
+    document.querySelector("#camera-button").hidden=true
+    return {
+      update(state){
+        list.replaceChildren(...state.players.map(player=>{
+          const seat=document.createElement("div")
+          seat.textContent=player.name+" · "+(state.gameType==="poker"?player.stack+" chips":player.hand.length+" cards")
+          seat.classList.toggle("current",state.currentPlayerId===player.id)
+          return seat
+        }))
+      },
+      setCustomizationStyle(){},setTargetPreview(){},setPresentationSettings(){},animate(){}
+    }
+  }
+}
+const renderer=initTable();
 const audio = createAudioEngine();
 const aiTimers = new Set();
 
@@ -136,7 +158,7 @@ function queueAiStep(callback, delay) {
   const timer = window.setTimeout(() => {
     aiTimers.delete(timer);
     callback();
-  }, delay);
+  }, delay / Number(document.querySelector("#pace").value));
   aiTimers.add(timer);
 }
 
@@ -196,11 +218,12 @@ function emitPlayerLoadoutFlavor(previous, state) {
 }
 
 function recordRoundOutcome(previous, state) {
-  if (!state.roundEnded || previous?.roundEnded) {
+  if (!previous || !state.roundEnded || previous.roundEnded || ui.titleVisible) {
     return;
   }
 
-  const roundGold = calculateRoundGold(state);
+  const roundGold = calculateRoundGold(state)+recordSeal(profile,state,previous);
+  showSeals(profile);
   if (state.humanResult === "won") {
     profile.totalRoundWins += 1;
   } else if (state.humanResult === "tied") {
@@ -221,7 +244,7 @@ function recordRoundOutcome(previous, state) {
   if (state.runCleared && !previous?.runCleared) {
     const modeLabel =
       state.gameType === "uno"
-        ? "Wizard Uno"
+        ? "Ninefold"
         : state.gameType === "spades"
           ? "Wizard Spades"
           : "Arcane Table";
@@ -336,11 +359,11 @@ const game = new WizardPokerGame({
     playStateAudio(previousState, state);
     emitPlayerLoadoutFlavor(previousState, state);
 
-    if (state.started && !state.runCleared && !state.runFailed) {
+    if (!ui.titleVisible && state.started && !state.runCleared && !state.runFailed) {
       savedRun = game.exportSaveState();
       saveRun(savedRun);
       ui.setResumeAvailable(savedRun);
-    } else if ((state.runCleared || state.runFailed) && state.roundEnded) {
+    } else if (!ui.titleVisible && (state.runCleared || state.runFailed) && state.roundEnded) {
       clearSavedRun();
       savedRun = null;
       ui.setResumeAvailable(null);
@@ -372,6 +395,7 @@ const ui = new UIController({
     dailyMode,
     gameType,
   }) => {
+    if(savedRun?.state?.started&&!window.confirm("Starting a new run replaces your saved hand. Continue?"))return;
     audio.unlock();
     audio.play("start");
     const selectedSeed = dailyMode ? currentDateLabel() : seed;
@@ -441,7 +465,7 @@ const ui = new UIController({
     return true;
   },
   onRenameWizard: (nextName) => {
-    const cleaned = String(nextName ?? "").trim().slice(0, 20);
+    const cleaned = plainText(nextName,20);
     profile.playerName = cleaned || "You";
     saveProfile(profile);
     game.setHumanPlayerName(profile.playerName);
@@ -595,6 +619,8 @@ function scheduleAiTurn(state, previous) {
             AI_LOG_MOOD[player.personality] ?? "deception",
           );
         }
+        // A draw keeps the same seat. Allow notify() to schedule its next move.
+        aiSequenceLock = null;
         if (action.type === "play") {
           game.performUnoAction(player.id, "play", {
             handIndex: action.index,
@@ -770,6 +796,7 @@ function tick(now) {
     return;
   }
   lastFrameTime = now;
+  if (ui.titleVisible || document.hidden) return;
   try {
     renderer.animate();
     if (renderFailureNoted) {
@@ -804,7 +831,21 @@ if (buildStamp) {
   buildStamp.textContent = `${APP_META.collectionName} build ${BUILD_STAMP}`;
 }
 ui.render(game.getVisibleState());
-attachDevSurface();
+showSeals(profile);
+if(captureMode)attachDevSurface();
+const pace=document.getElementById("pace");
+pace.value=["1","2","4"].includes(settings.pace)?settings.pace:"1";
+pace.addEventListener("change",()=>{settings.pace=pace.value;saveSettings(settings)});
+document.addEventListener("keydown",event=>{
+ if((event.key==="Enter"||event.key===" ")&&event.target.matches(".card-tile.targetable")){
+ event.preventDefault();if(!event.repeat)event.target.click();return
+ }
+ if(event.repeat||event.altKey||event.metaKey||event.ctrlKey||ui.titleVisible||document.querySelector(".overlay:not(.hidden)")||event.target.matches("input,textarea,select"))return;
+ if(/^[1-9]$/.test(event.key)){
+ const card=document.querySelectorAll("#hand-cards > *")[Number(event.key)-1];
+ if(card&&game.getCurrentPlayer()?.id==="human"&&game.state.gameType!=="poker")card.click()
+ }
+})
 window.requestAnimationFrame(tick);
 
 if (captureMode) {

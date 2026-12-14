@@ -1,3 +1,4 @@
+import {moonPair,plainText} from "./night.js";
 import {
   assignSpells,
   getSpellById,
@@ -244,12 +245,14 @@ const RIVAL_REACTIONS = {
 let nextCardId = 1;
 
 function mulberry32(seed) {
-  return function random() {
-    let t = (seed += 0x6d2b79f5);
+  const random = () => {
+    let t = (seed = (seed + 0x6d2b79f5) >>> 0);
     t = Math.imul(t ^ (t >>> 15), t | 1);
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+  random.cursor = () => seed >>> 0;
+  return random;
 }
 
 function hashSeed(value) {
@@ -265,7 +268,7 @@ function hashSeed(value) {
 }
 
 function normalizeSeed(seedInput) {
-  const raw = `${seedInput ?? ""}`.trim();
+  const raw = plainText(seedInput);
   const label = raw || `${Date.now() % 1000000}`;
   return {
     label,
@@ -646,7 +649,7 @@ export class WizardPokerGame {
     if (!human) {
       return;
     }
-    human.name = String(name).trim().slice(0, 20) || "You";
+    human.name = plainText(name,20) || "You";
     this.notify();
   }
 
@@ -1249,7 +1252,7 @@ export class WizardPokerGame {
     state.lastRoundSummary = null;
     state.tableIntro = state.tableIntroPending
       ? {
-          title: `${currentTable.name} / Wizard Uno`,
+          title: `${currentTable.name} / Ninefold`,
           subtitle: "Match color or value. Empty your hand before the room does something worse.",
         }
       : null;
@@ -1283,7 +1286,7 @@ export class WizardPokerGame {
     state.communityCards = [topCard];
     state.unoCurrentColor = topCard.suit === "Wild" ? UNO_COLORS[Math.floor(this.random() * UNO_COLORS.length)] : topCard.suit;
     state.currentPlayerId = this.getNextUnoPlayerId(state.players[state.dealerIndex].id, 1);
-    this.log("Round Start", `Wizard Uno begins at ${currentTable.name}. Match ${state.unoCurrentColor} or ${topCard.rank}.`, "chaos");
+    this.log("Round Start", `Ninefold begins at ${currentTable.name}. Match ${state.unoCurrentColor} or ${topCard.rank}.`, "chaos");
     if (state.unoModifier) {
       this.log(state.unoModifier.name, state.unoModifier.description, state.unoModifier.category);
     }
@@ -1873,7 +1876,7 @@ export class WizardPokerGame {
     if (card.suit === "Wild" || card.wild) {
       return true;
     }
-    return card.suit === this.state.unoCurrentColor || card.rank === topCard.rank;
+    return card.suit === this.state.unoCurrentColor || card.rank === topCard.rank || moonPair(card,topCard);
   }
 
   chooseUnoColor(player) {
@@ -1968,7 +1971,7 @@ export class WizardPokerGame {
     }
 
     player.hand.splice(handIndex, 1);
-    this.state.communityCards = [card];
+    this.state.communityCards.unshift(card);
     this.state.unoCurrentColor = card.suit === "Wild"
       ? (payload.chosenColor ?? this.chooseUnoColor(player))
       : card.suit;
@@ -2003,6 +2006,10 @@ export class WizardPokerGame {
       this.log("Play", `${player.name} plays ${cardLabel(card)}. Match it or suffer decoratively.`, "economy");
     }
 
+    if(moonPair(card,previousTopCard)){
+      this.state.unoDirection *= -1;
+      this.log("Eclipse", `${previousTopCard.rank} + ${card.rank} = 9. The turn order flips.`, "chaos");
+    }
     advanceSteps = this.applyUnoPlayModifier({
       player,
       card,
@@ -2044,8 +2051,8 @@ export class WizardPokerGame {
     this.state.revealedAll = true;
     this.state.currentPlayerId = null;
     this.state.winnerText = remainingHands
-      ? `${winner.name} empties the hand and wins Wizard Uno. Left holding: ${remainingHands}.`
-      : `${winner.name} empties the hand and wins Wizard Uno.`;
+      ? `${winner.name} empties the hand and wins Ninefold. Left holding: ${remainingHands}.`
+      : `${winner.name} empties the hand and wins Ninefold.`;
 
     for (const player of this.state.players) {
       const isWinner = player.id === winner.id;
@@ -2071,24 +2078,24 @@ export class WizardPokerGame {
       this.state.runFailed = true;
       const bustedTable = finishedTable;
       tableAdvance = { from: bustedTable.name, to: "Run busted", clearedRun: false, bustedRun: true };
-      this.log("Double or Nothing", `The Uno run dies immediately at ${bustedTable.name}. The room respects the commitment, not the result.`, "disruption");
+      this.log("Double or Nothing", `The Ninefold run dies immediately at ${bustedTable.name}. The room respects the commitment, not the result.`, "disruption");
     } else if (humanWonSolo && this.state.runTableIndex < TABLE_LADDER.length - 1) {
       const from = finishedTable;
       this.state.runTableIndex += 1;
       const to = this.getCurrentTable();
       tableAdvance = { from: from.name, to: to.name, clearedRun: false };
       this.state.tableIntroPending = true;
-      this.log("New Table", `${from.name} is cleared. Uno moves to ${to.name}.`, to.category);
+      this.log("New Table", `${from.name} is cleared. Ninefold moves to ${to.name}.`, to.category);
     } else if (humanWonSolo && this.state.runTableIndex === TABLE_LADDER.length - 1) {
       this.state.runCleared = true;
       const clearedTable = finishedTable;
       tableAdvance = { from: clearedTable.name, to: "Run cleared", clearedRun: true };
-      this.log("Run Clear", `You cleared the full Wizard Uno tavern ladder. Nobody can prove this was a good idea.`, "economy");
+      this.log("Run Clear", `You cleared the full Ninefold tavern ladder. Nobody can prove this was a good idea.`, "economy");
     }
 
     this.state.lastRoundSummary = {
       round: this.state.round,
-      title: this.state.unoModifier ? `Wizard Uno / ${this.state.unoModifier.name}` : "Wizard Uno",
+      title: this.state.unoModifier ? `Ninefold / ${this.state.unoModifier.name}` : "Ninefold",
       message: this.state.winnerText,
       winners: [{ id: winner.id, name: winner.name, hand: "UNO" }],
       tableEvent: null,
@@ -3438,7 +3445,7 @@ export class WizardPokerGame {
     return {
       gameType: GAME_TYPES.uno,
       round: this.state.round,
-      phase: "Wizard Uno",
+      phase: "Ninefold",
       phaseDescription: this.state.unoModifier
         ? `${this.state.unoModifier.name}: ${this.state.unoModifier.description}`
         : `Match ${this.state.unoCurrentColor ?? "any color"} or ${topCard?.rank ?? "any value"}. Empty your hand first.`,
@@ -3707,6 +3714,8 @@ export class WizardPokerGame {
     }));
     return {
       seed: this.seedInfo.label,
+      rngCursor: this.rng.cursor(),
+      nextCardId,
       state,
       logEntries: JSON.parse(JSON.stringify(this.logEntries)),
       fxSerial: this.fxSerial,
@@ -3720,7 +3729,11 @@ export class WizardPokerGame {
     }
 
     this.setSeed(snapshot.seed ?? snapshot.state.seedLabel ?? "");
-    this.state = snapshot.state;
+    if (Number.isInteger(snapshot.rngCursor)) this.rng = mulberry32(snapshot.rngCursor);
+    this.state = structuredClone(snapshot.state);
+    const savedCards = [...(this.state.deck??[]),...(this.state.communityCards??[]),...this.state.players.flatMap(p=>p.hand)];
+    for (const c of savedCards) nextCardId=Math.max(nextCardId,1+(Number(/^card-(\d+)$/.exec(c?.id)?.[1])||0));
+    if (Number.isSafeInteger(snapshot.nextCardId)) nextCardId=Math.max(nextCardId,snapshot.nextCardId);
     this.logEntries = Array.isArray(snapshot.logEntries) ? snapshot.logEntries : [];
     this.fxSerial = Number.isInteger(snapshot.fxSerial) ? snapshot.fxSerial : 0;
     this.historySerial = Number.isInteger(snapshot.historySerial) ? snapshot.historySerial : 0;

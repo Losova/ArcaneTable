@@ -154,16 +154,32 @@ function createPixelCardTexture(card) {
     const fill = cardColors[card.suit] ?? "#6c5f54";
     ctx.fillStyle = fill;
     ctx.fillRect(8, 8, canvas.width - 16, canvas.height - 16);
-    ctx.fillStyle = "#f8f1da";
+    // Nine points around a diamond, one for each step in an eclipse.
+    ctx.strokeStyle = "#ffdc96";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(12,12,72,120);
+    ctx.fillStyle = "#fff0ca";
+    for(let i=0;i<9;i++){
+      const angle = 2*Math.PI*i/9;
+      ctx.fillRect(46+30*Math.sin(angle),70-49*Math.cos(angle),4,4);
+    }
     ctx.beginPath();
-    ctx.ellipse(48, 72, 26, 44, 0.35, 0, Math.PI * 2);
+    ctx.moveTo(48,32);
+    ctx.lineTo(78,72);
+    ctx.lineTo(48,112);
+    ctx.lineTo(18,72);
+    ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = "#fff7e9";
-    drawPixelGlyph(ctx, card.rank, 18, 22, 5, "#fff7e9");
-    drawPixelGlyph(ctx, card.rank, 24, 90, 6, "#fff7e9");
-    ctx.fillStyle = "#fff7e9";
-    ctx.fillRect(16, 16, 10, 10);
-    ctx.fillRect(70, 118, 10, 10);
+    ctx.fillStyle="#1d1b29";
+    ctx.font="bold 36px Georgia";
+    ctx.textAlign="center";
+    ctx.textBaseline="middle";
+    const symbol = {Skip:"×",Reverse:"↺",Wild:"✦"}[card.rank] ?? card.rank;
+    ctx.fillText(symbol,48,74,42);
+    ctx.fillStyle="#fff0ca";
+    ctx.font="bold 19px Georgia";
+    ctx.fillText(symbol,25,26,21);
+    ctx.fillText(symbol,71,118,21);
     return nearestTexture(canvas);
   }
 
@@ -983,6 +999,7 @@ export class TableRenderer {
     this.renderer.setPixelRatio(pixelRatio);
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
+    this.camera.fov = Math.max(51, Math.min(80, 2*Math.atan(0.735 / this.camera.aspect)*180/Math.PI));
     this.camera.updateProjectionMatrix();
   }
 
@@ -2401,13 +2418,13 @@ export class WizardPreviewRenderer {
     this.canvas = canvas;
     this.creepy = creepy;
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(creepy ? 0x140f19 : 0x1d1620);
+    this.scene.background = creepy ? new THREE.Color(0x140f19) : null;
     this.camera = new THREE.PerspectiveCamera(38, canvas.width / canvas.height, 0.1, 20);
     this.camera.position.set(0, 1.15, 3.7);
     this.renderer = new THREE.WebGLRenderer({
       canvas,
       antialias: false,
-      alpha: false,
+      alpha: !creepy,
     });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderWidth = 0;

@@ -1,3 +1,4 @@
+import {plainText} from "./night.js";
 import { APP_META, STORAGE_KEYS } from "./config.js";
 import {
   defaultCustomizationOverrides,
@@ -12,9 +13,9 @@ function getBrowserStorage(storageOverride) {
   if (storageOverride) {
     return storageOverride;
   }
-  if (typeof window !== "undefined" && window.localStorage) {
+  try { if (typeof window !== "undefined" && window.localStorage) {
     return window.localStorage;
-  }
+  }} catch { return null; }
   return null;
 }
 
@@ -49,6 +50,7 @@ export function createDefaultProfile() {
     storageVersion: APP_META.storageSchemaVersion,
     appVersion: APP_META.version,
     updatedAt: null,
+    seals: [],
     runsStarted: 0,
     runsCleared: 0,
     dailyRuns: 0,
@@ -127,7 +129,7 @@ export function loadProfile(storageOverride) {
       },
       playerName:
         typeof parsed.playerName === "string" && parsed.playerName.trim()
-          ? parsed.playerName.trim().slice(0, 20)
+          ? plainText(parsed.playerName,20)||"You"
           : "You",
       selectedTitle,
       ownedCosmetics: Array.isArray(parsed.ownedCosmetics)

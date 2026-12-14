@@ -1,8 +1,8 @@
 export const APP_META = Object.freeze({
   collectionName: "Arcane Table",
   displayName: "Arcane Table",
-  version: "1.1.0",
-  channel: "V1.1",
+  version: "1.2.0",
+  channel: "V1.2",
   storageSchemaVersion: 2,
 });
 
