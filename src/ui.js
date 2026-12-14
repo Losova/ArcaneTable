@@ -231,24 +231,24 @@ function pokerDecisionFocus(state, { humanTurn, targetingStep }) {
   if (!humanTurn) {
     return {
       title: "Wait for the table",
-      copy: "The other wizards are taking their turn right now.",
+      copy: "Watch the cards and plan your next move.",
     };
   }
   if (state.actionState.callAmount > 0) {
     return {
-      title: "Stay in or get out",
+      title: "Your bet",
       copy: `You need ${state.actionState.callAmount} chips to call. You can also raise or fold.`,
     };
   }
   if (state.actionState.canCast) {
     return {
-      title: "Pick your line",
-      copy: "You can check, raise, or cast one spell before you lock in the turn.",
+      title: "Your move",
+      copy: "Check or raise. You can cast a spell first.",
     };
   }
   return {
-    title: "Make the table answer",
-    copy: "Your spell is spent, so this turn is about checking or raising cleanly.",
+    title: "Spell spent",
+    copy: "Check to stay in or raise the bet.",
   };
 }
 
@@ -262,7 +262,7 @@ function unoDecisionFocus(state, { humanTurn, selectedCard }) {
   if (!humanTurn) {
     return {
       title: "Wait for the table",
-      copy: "The other wizards are taking their turn right now.",
+      copy: "Watch the cards and plan your next move.",
     };
   }
   if (selectedCard) {
@@ -790,6 +790,20 @@ export class UIController {
       });
     }
 
+    this.tableGrid.addEventListener("keydown", (event) => {
+      const entries = [...this.tableGrid.querySelectorAll("[data-table-game]")];
+      const index = entries.indexOf(event.target);
+      if (index < 0) return;
+      if (event.key === "Enter" && entries[index].dataset.tableGame === this.selectedTitleGame) {
+        event.preventDefault();
+        this.startButton.click();
+      } else if (["ArrowDown","ArrowUp"].includes(event.key)) {
+        event.preventDefault();
+        const next = entries[(index + (event.key === "ArrowDown" ? 1 : -1) + entries.length) % entries.length];
+        next.focus();
+        next.click();
+      }
+    });
     this.bindButton(this.startButton, () => {
       this.onStartMatch?.({
         gameType: this.selectedTitleGame,
@@ -973,20 +987,18 @@ export class UIController {
     if (this.tableSelectionHeadline) {
       this.tableSelectionHeadline.textContent = selectedGame.name;
     }
-    if (this.titleHeading) {
-      this.titleHeading.textContent = "Arcane Table";
-    }
+
 
     this.startButton.disabled = !selectedGame.playable;
     this.dailyButton.disabled = !selectedGame.playable;
     this.dailyButton.classList.toggle("hidden", !selectedGame.playable);
 
-    this.startButton.textContent = hasFinish ? "Run it back" : "Play " + (selectedGame.id==="poker"?"Rune Poker":selectedGame.name);
+    this.startButton.textContent = hasFinish ? "Play again" : "Start game";
     const resumeGameType = this.resumeSnapshot?.state?.gameType === "uno"
       ? "Ninefold"
       : this.resumeSnapshot?.state?.gameType === "spades"
         ? "Wizard Spades"
-        : "Arcane Table";
+        : "Rune Poker";
     this.continueButton.textContent = `Continue ${resumeGameType}`;
     this.titleKicker.textContent = hasFinish
       ? "Tavern cleared. WIZCORP remains concerned."
@@ -1213,7 +1225,7 @@ export class UIController {
       ? requestedTitle
       : WIZARD_TITLES.find((title) => title.id === defaultSelectedTitle());
     if (this.titleShowcaseName) {
-      this.titleShowcaseName.textContent = `${selectedTitle?.name ?? "Fresh Wizard"} ${playerName}`;
+      this.titleShowcaseName.textContent = playerName==="You" ? (selectedTitle?.name ?? "Fresh Wizard") : playerName;
     }
     if (this.titleShowcaseCopy) {
       const aside = flavor.aside?.[0] ? ` ${flavor.aside[0]}` : "";

@@ -1,3 +1,4 @@
+import {room,tailor} from "./tavern.js";
 import * as THREE from "../vendor/three.module.js";
 import { DEFAULT_CUSTOMIZATION } from "./customization.js";
 import { SPELL_CATEGORY_COLORS } from "./spells.js";
@@ -730,6 +731,13 @@ function createWizardFigure(style = {}, options = {}) {
     token.add(focus);
   }
 
+  token.traverse(node=>{
+    if(node.isMesh && node.material.type==="MeshBasicMaterial" && !node.material.map && !node.material.transparent && ![leftEye,rightEye].includes(node)){
+      node.material=new THREE.MeshLambertMaterial({color:node.material.color,flatShading:true});
+    }
+  });
+  tailor(token,merged,hat,arm,offArm,head,[leftEye,rightEye]);
+  sigilGroup.position.z=.05;
   if (merged.faceVariant === "stern") {
     leftEye.position.y -= 0.01;
     rightEye.position.y -= 0.01;
@@ -894,7 +902,7 @@ export class TableRenderer {
     this.floatingLayer = floatingLayer;
     this.sceneWrap = canvas.parentElement;
     this.scene = new THREE.Scene();
-    this.scene.fog = new THREE.Fog(FOG_COLOR, 8, 18);
+    this.scene.fog = new THREE.Fog(FOG_COLOR, 11, 24);
 
     this.camera = new THREE.PerspectiveCamera(50, RENDER_WIDTH / RENDER_HEIGHT, 0.1, 40);
     this.renderer = new THREE.WebGLRenderer({
@@ -977,6 +985,7 @@ export class TableRenderer {
     };
 
     this.buildEnvironment();
+    this.flicker=room(this.scene);
     this.buildWizardTokens();
     this.cutCamera("overview");
     this.attachPointerEvents();
@@ -984,7 +993,7 @@ export class TableRenderer {
 
   resizeRenderer() {
     const { width, height } = getDisplaySize(this.canvas, RENDER_WIDTH, RENDER_HEIGHT);
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    const pixelRatio = Math.min(1, 512/height);
     if (
       width === this.renderWidth
       && height === this.renderHeight
@@ -1258,7 +1267,7 @@ export class TableRenderer {
     lightCone.position.y = -2.0;
 
     chandelier.add(ball, lanternCage, stem, lightCone);
-    chandelier.position.set(0, 4.8, 0);
+    chandelier.position.set(-2.65, 4.95, -.85);
     this.roomGroup.add(chandelier);
     this.lanternCone = lightCone;
     this.addJitterTarget(ball, 0.008);
@@ -1294,7 +1303,7 @@ export class TableRenderer {
   createFeltMaterial() {
     const texture = createFeltTexture();
     texture.repeat.set(2, 2);
-    return new THREE.MeshBasicMaterial({
+    return new THREE.MeshLambertMaterial({
       map: texture,
       color: 0xffffff,
       toneMapped: false,
@@ -1360,10 +1369,10 @@ export class TableRenderer {
         : {
             robeColor: color,
             sleeveColor: color,
-            trimColor: color,
-            hatColor: 0x2a2242,
+            trimColor: 0xedc879,
+            hatColor: {bluff:0x792736,chaos:0x223d28,frost:0x243b66}[playerId],
             skinColor: 0xdab58e,
-            hatHeight: 0.38,
+            hatHeight: {bluff:.31,chaos:.46,frost:.58}[playerId],
             hatRadius: 0.2,
             charmType: "none",
             charmColor: 0xf4d89a,
@@ -1371,6 +1380,7 @@ export class TableRenderer {
       const figure = createWizardFigure(style);
       const { group: token, base, arm, offArm, familiar, familiarFlame } = figure;
       token.position.copy(this.tokenAnchors[playerId]);
+      token.scale.setScalar(playerId==="human"?1.12:1.45);
       token.rotation.y = {
         human: Math.PI,
         bluff: Math.PI / 2,
@@ -1497,7 +1507,7 @@ export class TableRenderer {
       desired.set(`${roundKey}-community-${index}`, {
         card,
         ownerId: "community",
-        position: new THREE.Vector3((index - 1) * 1.05, 1.28, 0.08),
+        position: new THREE.Vector3((index - (state.communitySlots.length-1)/2) * 1.05, 1.28, 0.08),
         rotation: new THREE.Euler(-Math.PI / 2, 0, 0),
       });
     });
@@ -1604,64 +1614,15 @@ export class TableRenderer {
   }
 
   drawPot(pot) {
-    if (this.latestState?.gameType === "uno") {
-      const plaque = new THREE.Sprite(
-        new THREE.SpriteMaterial({
-          map: createPlaqueTexture({
-            title: "Deck",
-            subtitle: `${pot} cards`,
-            accent: "#c49a55",
-          }),
-          transparent: true,
-          toneMapped: false,
-        }),
-      );
-      plaque.position.set(0.18, 1.88, 1.05);
-      plaque.scale.set(1.8, 0.56, 1);
-      this.activeGroup.add(plaque);
-      return;
-    }
-
-    if (this.latestState?.gameType === "spades") {
-      const plaque = new THREE.Sprite(
-        new THREE.SpriteMaterial({
-          map: createPlaqueTexture({
-            title: "Trick",
-            subtitle: `${this.latestState.spadesTrickNumber ?? pot} / 3`,
-            accent: "#c49a55",
-          }),
-          transparent: true,
-          toneMapped: false,
-        }),
-      );
-      plaque.position.set(0.18, 1.88, 1.05);
-      plaque.scale.set(1.8, 0.56, 1);
-      this.activeGroup.add(plaque);
-      return;
-    }
-
+    if (this.latestState?.gameType !== "poker" || pot <= 0) return;
     const left = this.buildChipStack(Math.max(1, Math.ceil(pot / 4)), 0xe8c05a);
-    left.position.set(-0.5, 1.16, 0.9);
+    left.position.set(-1.95, 1.16, 1.15);
     this.chipsGroup.add(left);
 
     const right = this.buildChipStack(Math.max(1, Math.ceil(pot / 6)), 0x5db5ff);
-    right.position.set(0.72, 1.16, 0.72);
+    right.position.set(-1.57, 1.16, 1.33);
     this.chipsGroup.add(right);
 
-    const plaque = new THREE.Sprite(
-      new THREE.SpriteMaterial({
-        map: createPlaqueTexture({
-          title: "Pot",
-          subtitle: `${pot} chips`,
-          accent: "#c49a55",
-        }),
-        transparent: true,
-        toneMapped: false,
-      }),
-    );
-    plaque.position.set(0.18, 1.88, 1.05);
-    plaque.scale.set(1.8, 0.56, 1);
-    this.activeGroup.add(plaque);
   }
 
   buildChipStack(height, color) {
@@ -1940,7 +1901,7 @@ export class TableRenderer {
     this.lastTurnId = playerId;
 
     const stableMultiplier = this.presentationSettings.stableVisuals ? 0.25 : 1;
-    const glitchChance = (this.chaosMode ? CAMERA_GLITCH_CHANCE.chaos : CAMERA_GLITCH_CHANCE.normal) * stableMultiplier;
+    const glitchChance = this.chaosMode && !this.presentationSettings.stableVisuals ? CAMERA_GLITCH_CHANCE.chaos * stableMultiplier : 0;
     if (playerId && Math.random() < glitchChance) {
       this.glitchFrames = CAMERA_GLITCH_FRAMES;
       this.cutCamera("wrong");
@@ -2409,6 +2370,7 @@ export class TableRenderer {
     }
 
     this.camera.lookAt(this.currentLookTarget);
+    this.flicker?.(this.presentationSettings?.stableVisuals || this.presentationSettings?.reducedFlash ? 0 : this.frame);
     this.renderer.render(this.scene, this.camera);
   }
 }
@@ -2458,6 +2420,14 @@ export class WizardPreviewRenderer {
     runeRing.position.y = 0.02;
     this.scene.add(runeRing);
 
+    if(!creepy){
+      this.flicker=room(this.scene,true);
+      this.scene.background=new THREE.Color(0x130e1b);
+      this.camera.position.set(.37,1.06,2.85);
+      this.keyLight.intensity=6;
+      this.fillLight.intensity=3;
+      floor.scale.set(.43,.55,.43);runeRing.scale.setScalar(.438);
+    }
     this.figure = null;
     this.motes = [];
     this.frame = 0;
@@ -2469,7 +2439,7 @@ export class WizardPreviewRenderer {
 
   resizeRenderer() {
     const { width, height } = getDisplaySize(this.canvas, this.canvas.width || 320, this.canvas.height || 240);
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    const pixelRatio = Math.min(1, 512/height);
     if (
       width === this.renderWidth
       && height === this.renderHeight
@@ -2488,12 +2458,15 @@ export class WizardPreviewRenderer {
   }
 
   setStyle(style = {}) {
+    const key = JSON.stringify(style);
+    if (key === this.styleKey) return;
+    this.styleKey = key;
     this.currentStyle = {
       ...DEFAULT_CUSTOMIZATION,
       ...style,
     };
     if (this.figure?.group) {
-      this.root.remove(this.figure.group);
+      clearGroup(this.root);
     }
     this.figure = createWizardFigure(this.currentStyle, {
       baseColor: this.creepy ? 0x302019 : 0x443022,
@@ -2535,26 +2508,15 @@ export class WizardPreviewRenderer {
     this.renderFrame();
   }
 
-  loop() {
+  loop(now=0) {
     if (!this.running) {
       return;
     }
-    this.frame += 1;
-
-    // Gentle PS2 candlelight flicker and floating dust motes
-    if (!this.stableVisuals) {
-      const flicker = Math.sin(this.frame * 0.14) * 0.12 + Math.cos(this.frame * 0.31) * 0.07;
-      if (this.chandelierLight) {
-        this.chandelierLight.intensity = 2.85 + flicker;
-      }
-      if (this.lanternCone?.material) {
-        this.lanternCone.material.opacity = 0.062 + flicker * 0.03;
-      }
-      if (this.dustMotes) {
-        this.dustMotes.rotation.y += 0.0022;
-        this.dustMotes.position.y = Math.sin(this.frame * 0.04) * 0.12;
-      }
+    if (!this.canvas.getClientRects().length || document.hidden || now-(this.lastPortraitFrame??-100)<32){
+      requestAnimationFrame(this.loop);return;
     }
+    this.lastPortraitFrame=now;
+    if (!document.body.classList.contains("stable-camera") && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) this.frame += 1;
     this.renderFrame();
     requestAnimationFrame(this.loop);
   }
@@ -2569,7 +2531,7 @@ export class WizardPreviewRenderer {
     const poseVariant = this.currentStyle?.poseVariant ?? "neutral";
     const neutralArm = poseVariant === "heroic" ? -0.18 : poseVariant === "crooked" ? 0.04 : -0.1;
     const neutralOffArm = poseVariant === "heroic" ? 0.18 : poseVariant === "crooked" ? -0.18 : 0.06;
-    this.figure.group.rotation.y = 0.42 + sway;
+    this.figure.group.rotation.y = -.22 + sway;
     this.figure.group.position.y = 0.02 + bob;
     this.figure.arm.rotation.z = neutralArm + Math.sin(this.frame * 0.06) * 0.08;
     this.figure.offArm.rotation.z = neutralOffArm - Math.cos(this.frame * 0.05) * 0.05;
@@ -2616,7 +2578,12 @@ export class WizardPreviewRenderer {
       const scale = mote.baseScale * (1 + Math.sin(this.frame * 0.16 + index) * 0.18);
       mote.sprite.scale.set(scale, scale, 1);
     });
-    this.camera.lookAt(0, 0.72, 0);
+    this.camera.lookAt(0, this.creepy ? .72 : .52, 0);
+    if(!this.creepy){
+      const w=this.renderWidth,h=this.renderHeight;
+      this.camera.setViewOffset(w,h,window.innerWidth>800 && window.innerWidth>window.innerHeight*1.08 ? -w*.218 : 0,0,w,h);
+    }
+    this.flicker?.(document.body.classList.contains("reduced-flash") ? 0 : this.frame);
     this.renderer.render(this.scene, this.camera);
   }
 

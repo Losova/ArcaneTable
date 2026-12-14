@@ -558,6 +558,7 @@ const ui = new UIController({
   },
   onPresentationChange: ({ stableVisuals, reducedFlash, uiScale, soundEnabled }) => {
     renderer.setPresentationSettings({ stableVisuals, reducedFlash });
+    body.classList.toggle("stable-camera", Boolean(stableVisuals));
     body.classList.toggle("reduced-flash", Boolean(reducedFlash));
     body.dataset.uiScale = uiScale || "normal";
     settings.stableVisuals = Boolean(stableVisuals);
@@ -823,6 +824,7 @@ renderer.setPresentationSettings({
   stableVisuals: settings.stableVisuals,
   reducedFlash: settings.reducedFlash,
 });
+body.classList.toggle("stable-camera", Boolean(settings.stableVisuals));
 body.classList.toggle("reduced-flash", Boolean(settings.reducedFlash));
 body.dataset.uiScale = settings.uiScale || "normal";
 body.dataset.appVersion = APP_META.version;

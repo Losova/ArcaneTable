@@ -12,7 +12,7 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'"/>
     <link rel="stylesheet" href="./style.css" />
     <link rel="stylesheet" href="./src/styles/theme-overhaul.css" />
-  <link rel="stylesheet" href="./src/styles/night.css" />
+    <link rel="stylesheet" href="./src/styles/night.css" />
   </head>
   <body>
     <div id="boot-screen" class="boot-screen">
@@ -20,16 +20,16 @@
         <div class="boot-mark" aria-hidden="true"></div>
         <h1>ARCANE TABLE</h1>
         <p>Duat Realm Studio</p>
-        <p>Taking seats at the tavern</p>
+
         <p style="opacity:0.62;font-size:0.75em;margin-top:12px;">Click or press any key to skip</p>
       </div>
     </div>
 
     <div id="title-screen" class="title-screen">
       <div class="title-screen__panel">
-        <span class="inn-sign">✦ &nbsp; Duat Realm Studio &nbsp; ✦</span>
+        <span class="inn-sign">Duat Realm Studio</span>
         <p id="title-kicker" class="title-kicker">The original backroom table. Three rivals. One suspicious pot.</p>
-        <h1 id="title-heading">ARCANE TABLE</h1>
+        <h1 id="title-heading"><span>Arcane</span> <span>Table</span><svg aria-hidden="true" viewBox="0 0 440 170"><path fill="#efb953" d="M264 4q-96 59 0 153Q148 105 264 4"/><path fill="#fff3bd" d="m343 3 4 21 16 6-16 2-6 21-3-20-16-5 16-2zM24 102l4 10 10 3-10 2-4 13-3-13-11-3 11-2z"/><path fill="#e3a550" d="M8 154Q88 138 264 155Q376 167 434 137Q389 178 242 160Q86 144 8 154"/></svg></h1>
         <p id="title-copy" class="title-copy">Bluff, bet, spend mana, and survive the loudest table in the tavern.</p>
         <button id="title-scroll-cue" class="title-scroll-cue" type="button" aria-label="Scroll down for more options">
           <span class="title-scroll-cue__label">Scroll for tables, wardrobe, and run options</span>
@@ -45,7 +45,7 @@
 
         <section class="title-showcase">
           <div class="title-showcase-copy">
-            <span class="title-showcase-kicker">Your wizard</span>
+            <span class="title-showcase-kicker">Player one</span>
             <strong id="title-showcase-name">Backroom fit</strong>
             <p id="title-showcase-copy">Your current wizard fit is waiting by the felt, acting like this room belongs to them.</p>
           </div>
@@ -56,10 +56,10 @@
 
         <section class="title-tables">
           <div class="title-results__head">
-            <span>Tonight's game</span>
+            <span>Select a table</span>
             <strong id="table-selection-headline">Arcane Table</strong>
           </div>
-          <div id="table-grid" class="table-grid">
+          <div id="table-grid" class="table-grid" role="group" aria-label="Choose a table">
             <button class="table-card selected-target" type="button" data-table-game="poker" data-table-tone="poker">
               <strong>Rune Poker</strong>
               <span>Bet, bluff and cast spells.</span>
@@ -108,7 +108,7 @@
         </div>
 
         <details class="title-advanced">
-          <summary>Run options &amp; sound</summary>
+          <summary>Options</summary>
           <div class="title-options">
             <label class="option-stack">
               <span>Replay seed</span>

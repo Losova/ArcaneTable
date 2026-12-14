@@ -2,6 +2,10 @@
 
 A single player card tavern with three wizard rivals, a wardrobe and local runs. Choose Rune Poker, Ninefold or Wizard Spades.
 
+The menu opens inside the tavern. Move between tables with the arrow keys and press Enter to play. In the wardrobe, your wizard wears the same hat and robe you see at the table.
+
+The room uses low polygon geometry, locally generated textures and a 512 pixel rendering height cap. The interface stays at the display resolution for reading cards and spells. Choose Stable visuals under Options for a steadier view.
+
 ![The moonlit tavern](docs/tavern.png)
 
 ## Play version 1.2
@@ -10,7 +14,7 @@ Run `npm ci` and `npm run build`, then open `out/Arcane-Table.html` in a current
 
 - **Three seals**. Win one hand at each table to earn 30 wardrobe gold once per profile. Gold only works inside the game.
 - **Ninefold**. Play a color or rank match, or use an Eclipse. Two numbers adding to nine reverse the direction, even across colors. For example, a Leaf 7 on a Gold 2 switches the table to Leaf and sends play back the other way.
-- **Controls**. Select a highlighted card and press Play. In Ninefold and Wizard Spades you can also use keys 1 through 9 for the first nine cards. Select a card again to play it. Change rival speed in Run options.
+- **Controls**. Select a highlighted card and press Play. In Ninefold and Wizard Spades you can also use keys 1 through 9 for the first nine cards. Select a card again to play it. Change rival speed in Options.
 - **Continue**. One unfinished run is saved per browser profile or desktop app. Keep the same browser and file location. Versions before 1.2 lack the random sequence position, so an older saved hand can resume with different future draws. Clearing local storage can erase progress.
 
 ![A hand at the table](docs/hand.png)
