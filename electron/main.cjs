@@ -13,20 +13,28 @@ const createWindow = () => {
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: true
+      sandbox: true,
+      webviewTag: false,
+      devTools: !app.isPackaged
     }
   });
 
-  window.webContents.on("will-navigate",event=>event.preventDefault());
-  window.webContents.session.setPermissionRequestHandler((_wc,_perm,reply)=>reply(false));
-  window.webContents.setWindowOpenHandler(() => {
-    return { action: "deny" };
-  });
+  const contents = window.webContents;
+  contents.on("will-navigate", event => event.preventDefault());
+  contents.on("will-attach-webview", event => event.preventDefault());
+  contents.setWindowOpenHandler(() => ({ action: "deny" }));
 
   window.loadFile(path.join(__dirname, "..", "index.html"));
 };
 
 app.whenReady().then(() => {
+  const { defaultSession } = require("electron").session;
+  defaultSession.setPermissionCheckHandler(() => false);
+  defaultSession.setPermissionRequestHandler((_wc, _perm, reply) => reply(false));
+  defaultSession.on("will-download", event => event.preventDefault());
+  defaultSession.webRequest.onBeforeRequest((details, reply) => {
+    reply({ cancel: !/^(file|data|blob|about):/.test(details.url) });
+  });
   createWindow();
 
   app.on("activate", () => {

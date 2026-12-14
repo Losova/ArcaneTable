@@ -20,6 +20,12 @@ const MIME_TYPES = {
 };
 
 const server = http.createServer((req, res) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  if (!["GET", "HEAD"].includes(req.method) ||
+      ![`127.0.0.1:${PORT}`, `localhost:${PORT}`].includes(req.headers.host)) {
+    res.writeHead(403).end();
+    return;
+  }
   const cleanUrl = (req.url || "/").split("?")[0];
   const relativePath = cleanUrl === "/" ? "index.html" : cleanUrl.replace(/^\/+/, "");
   const filePath = path.resolve(ROOT, relativePath);
@@ -31,6 +37,15 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  try {
+    if (fs.realpathSync(filePath) !== filePath) {
+      res.writeHead(403).end();
+      return;
+    }
+  } catch {
+    res.writeHead(404).end();
+    return;
+  }
   fs.readFile(filePath, (err, content) => {
     if (err) {
       res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });

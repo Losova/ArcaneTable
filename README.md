@@ -19,19 +19,12 @@ Run `npm ci` and `npm run build`, then open `out/Arcane-Table.html` in a current
 
 ![A hand at the table](docs/hand.png)
 
-## Windows downloads
+## Desktop downloads
 
-Check the version of the download on the releases page. Older builds have different menus and rules.
+- [Mac for Apple silicon](https://github.com/Losova/ArcaneTable/releases/download/v1.2.0/Arcane-Table-Mac-arm64.zip) — extract the ZIP and open Arcane Table.app.
+- [Windows x64](https://github.com/Losova/ArcaneTable/releases/download/v1.2.0/Arcane-Table-Windows-x64.zip) — extract the entire ZIP and open Arcane Table.exe inside win-unpacked. Keep the folder together.
 
-1. Open the latest release on GitHub.
-2. Download `Arcane-Table-Windows-Portable.zip`.
-3. Extract the zip.
-4. Open the extracted folder.
-5. Run `Arcane Table.exe`.
-
-Release page:
-
-[Arcane Table Releases](https://github.com/Losova/ArcaneTable/releases)
+These builds have no verified publisher signature or Apple notarization. Your system may block launch. [Release notes and SHA-256 checksums](https://github.com/Losova/ArcaneTable/releases/tag/v1.2.0)
 
 ## Local Preview
 
@@ -67,16 +60,7 @@ On GitHub, use the included `Build Portable Windows Download` workflow:
 4. Click `Run workflow`.
 5. Download the `Arcane-Table-Windows-Portable` artifact after the build finishes.
 
-To publish a public downloadable zip, push a version tag:
-
-```bash
-git tag vX.Y.Z
-git push origin vX.Y.Z
-```
-
-GitHub Actions will build `Arcane-Table-Windows-Portable.zip` and attach it to the GitHub Release for that tag.
-
-Players only need to download the zip, extract it, and run `Arcane Table.exe`.
+The workflow only uploads a CI artifact. To publish, prepare a draft release at the tested commit, verify both desktop archives and attach them with SHA256SUMS.txt before publishing.
 
 ## Development
 

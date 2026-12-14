@@ -19,6 +19,22 @@ function getBrowserStorage(storageOverride) {
   return null;
 }
 
+// Saves are local but editable. Never pass markup or object internals to UI templates.
+function parseRecord(raw) {
+  if (raw.length > 2_000_000) throw new Error("Oversized record");
+  const record = JSON.parse(raw, (key, value) => {
+    if (["__proto__", "prototype", "constructor"].includes(key) ||
+        /[<>"]/.test(key) || (typeof value === "string" && /[<>]/.test(value))) {
+      throw new Error("Invalid saved field");
+    }
+    return value;
+  });
+  if (!record || typeof record !== "object" || Array.isArray(record)) {
+    throw new Error("Expected a saved object");
+  }
+  return record;
+}
+
 export function rankFromBestStreak(bestStreak = 0) {
   if (bestStreak >= 3) {
     return "Licensed Menace";
@@ -105,7 +121,7 @@ export function loadProfile(storageOverride) {
     if (!raw) {
       return createDefaultProfile();
     }
-    const parsed = JSON.parse(raw);
+    const parsed = parseRecord(raw);
     const parsedTitle =
       typeof parsed.selectedTitle === "string" && parsed.selectedTitle
         ? parsed.selectedTitle
@@ -119,6 +135,7 @@ export function loadProfile(storageOverride) {
     return {
       ...createDefaultProfile(),
       ...parsed,
+      seals: Array.isArray(parsed.seals) ? parsed.seals.filter(id => ["poker", "uno", "spades"].includes(id)) : [],
       spellCastCounts: {
         ...createDefaultProfile().spellCastCounts,
         ...(parsed.spellCastCounts ?? {}),
@@ -171,10 +188,13 @@ export function loadSettings(storageOverride) {
     if (!raw) {
       return createDefaultSettings();
     }
-    return {
-      ...createDefaultSettings(),
-      ...JSON.parse(raw),
-    };
+    const saved = parseRecord(raw);
+    const settings = createDefaultSettings();
+    if (saved.uiScale === "large") settings.uiScale = "large";
+    for (const key of ["stableVisuals", "reducedFlash", "soundEnabled"]) {
+      if (typeof saved[key] === "boolean") settings[key] = saved[key];
+    }
+    return settings;
   } catch {
     return createDefaultSettings();
   }
@@ -202,8 +222,14 @@ export function loadSavedRun(storageOverride) {
     if (!raw) {
       return null;
     }
-    const parsed = JSON.parse(raw);
-    return parsed?.snapshot ?? parsed;
+    const parsed = parseRecord(raw);
+    const run = parsed.snapshot ?? parsed;
+    const state = run.state;
+    if (!state || !["poker", "uno", "spades"].includes(state.gameType) ||
+        !Array.isArray(state.players) || !state.players.length ||
+        !state.players.every(player => Array.isArray(player?.hand)) ||
+        !Array.isArray(state.deck) || !Array.isArray(state.communityCards)) return null;
+    return run;
   } catch {
     return null;
   }

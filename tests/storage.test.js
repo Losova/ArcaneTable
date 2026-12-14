@@ -72,9 +72,22 @@ test("settings and saved runs round-trip cleanly", () => {
   assert.equal(settings.uiScale, "large");
   assert.equal(settings.soundEnabled, false);
 
-  saveRun({ gameType: "poker", round: 2 }, storage);
-  assert.equal(loadSavedRun(storage).round, 2);
+  saveRun({ state: { gameType: "poker", round: 2, players: [{ hand: [] }], deck: [], communityCards: [] } }, storage);
+  assert.equal(loadSavedRun(storage).state.round, 2);
 
   clearSavedRun(storage);
+  assert.equal(loadSavedRun(storage), null);
+});
+
+test("invalid local records never reach the table", () => {
+  const storage = createMemoryStorage();
+  saveProfile({ gold: 60, lastClear: { name: "<b>unknown</b>" } }, storage);
+  assert.equal(loadProfile(storage).gold, 0);
+  storage.setItem("wizard-poker-profile-v1", '{"gold":60,"__proto__":{}}');
+  assert.equal(loadProfile(storage).gold, 0);
+  saveSettings({ uiScale: "huge", soundEnabled: "false" }, storage);
+  assert.equal(loadSettings(storage).uiScale, "normal");
+  assert.equal(loadSettings(storage).soundEnabled, true);
+  saveRun({ state: { started: true, players: [null] } }, storage);
   assert.equal(loadSavedRun(storage), null);
 });

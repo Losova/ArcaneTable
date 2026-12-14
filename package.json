@@ -25,9 +25,10 @@
     "files": [
       "index.html",
       "style.css",
-      "src/**/*",
-      "vendor/**/*",
-      "electron/**/*",
+      "src/**/*.js",
+      "src/**/*.css",
+      "vendor/three.module.js",
+      "electron/main.cjs",
       "README.md"
     ],
     "win": {
@@ -42,7 +43,7 @@
     }
   },
   "devDependencies": {
-    "electron": "42.11.18",
+    "electron": "45.7.0",
     "electron-builder": "26.18.1",
     "esbuild": "0.28.2"
   },
