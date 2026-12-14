@@ -42,7 +42,8 @@ if (signed) {
   }
 }
 const run = (cmd, ...args) => execFileSync(cmd, args, { stdio: "inherit" });
-const dir = mkdtempSync(join(tmpdir(), "arcane-stage-"));
+const staging = mkdtempSync(join(tmpdir(), "arcane-stage-"));
+const dir = join(staging, "game");
 const name = "Arcane Table";
 let output;
 try {
@@ -66,6 +67,7 @@ try {
   }
   [output] = await packager({
     dir,
+    tmpdir: staging,
     name,
     platform,
     arch: mac ? "arm64" : "x64",
@@ -80,7 +82,7 @@ try {
     osxSign: false,
   });
 } finally {
-  rmSync(dir, { recursive: true, force: true });
+  rmSync(staging, { recursive: true, force: true });
 }
 const binary = join(output, name + (mac ? ".app" : ".exe"));
 const archive = join(
