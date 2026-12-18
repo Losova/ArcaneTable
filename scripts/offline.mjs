@@ -25,5 +25,6 @@ const page = read("index.html")
   );
 if (page.includes('src="./') || page.includes('href="./'))
   throw Error("Unbundled local assets");
-mkdirSync("out", { recursive: true });
-writeFileSync("out/Arcane-Table.html", page);
+const web = process.argv.includes("--web");
+mkdirSync(web ? "dist" : "out", { recursive: true });
+writeFileSync(web ? "dist/index.html" : "out/Arcane-Table.html", page);

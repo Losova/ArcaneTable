@@ -14,6 +14,7 @@
     "desktop": "electron .",
     "build:win": "node scripts/package.mjs win32",
     "build": "node scripts/offline.mjs",
+    "build:web": "node scripts/offline.mjs --web",
     "build:mac": "node scripts/package.mjs darwin"
   },
   "devDependencies": {

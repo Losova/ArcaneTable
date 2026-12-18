@@ -54,7 +54,9 @@ Visit http://127.0.0.1:4173 and press Ctrl+C in the terminal to stop. Open `out/
 
 ## Deployment
 
-For the browser release, copy the tested `out/Arcane-Table.html` to `index.html` on the `gh-pages` branch. Keep `.nojekyll`. Publish from that branch root and check both play links above. Keep local saves and signing material out of the site.
+For Vercel, use the repository root. [vercel.json](vercel.json) installs build tools without running Electron install scripts and runs `npm run build:web`. Only `dist/index.html` is needed to serve the game. Open it locally to check the web build.
+
+For GitHub Pages, copy the tested `out/Arcane-Table.html` to `index.html` on the `gh-pages` branch. Keep `.nojekyll`. Publish from that branch root and check both play links above. Keep local saves and signing material out of the site.
 
 The [Windows workflow](.github/workflows/build-windows-exe.yml) runs manually or on a `v*` tag. It uploads a test ZIP to Actions. For a release, verify both platform builds, create checksums for the final ZIPs and attach them to the matching GitHub release. Update the download links and state the signing status for each platform.
 
