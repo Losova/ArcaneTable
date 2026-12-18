@@ -1,5 +1,7 @@
 # Arcane Table
 
+[Controls](#controls) · [Troubleshooting](#troubleshooting) · [Local preview](#local-preview) · [Deployment](#deployment)
+
 A single player card tavern with three wizard rivals, a wardrobe and local runs. Choose Rune Poker, Ninefold or Wizard Spades.
 
 The menu opens inside the tavern. Move between tables with the arrow keys and press Enter to play. In the wardrobe, your wizard wears the same hat and robe you see at the table.
@@ -28,20 +30,33 @@ Run `npm ci` and `npm run build`, then open `out/Arcane-Table.html` in a current
 
 These builds have no verified publisher signature or Apple notarization. Your system may block launch. [Release notes and SHA-256 checksums](https://github.com/Losova/ArcaneTable/releases/tag/v1.2.1)
 
+## Troubleshooting
+
+- **Compact table or unsteady camera**. The game switches to a simpler table when WebGL is unavailable. Try the standalone browser link above and choose **Stable visuals** in Options.
+- **Continue missing**. Return to the browser profile, site or desktop app where you started. Progress stays local. Resume before starting another run.
+- **Desktop app blocked**. Check the platform and checksum above. Use the browser version if your device requires a trusted publisher. Keep security protections enabled.
+
 ## Local Preview
 
-Run the browser version locally (zero build step):
+Use Git, Node 24 and npm. Run these commands in a terminal.
 
 ```bash
+git clone https://github.com/Losova/ArcaneTable.git
+cd ArcaneTable
+npm ci
+npm run check
+npm test
+npm run build
 npm run dev
 ```
 
-Or run the Electron desktop app:
+Visit http://127.0.0.1:4173 and press Ctrl+C in the terminal to stop. Open `out/Arcane-Table.html` offline to check the standalone build. Run `npm run desktop` to try Electron. Play a hand at each table and check that Continue restores an unfinished run after relaunch.
 
-```bash
-npm ci
-npm run desktop
-```
+## Deployment
+
+For the browser release, copy the tested `out/Arcane-Table.html` to `index.html` on the `gh-pages` branch. Keep `.nojekyll`. Publish from that branch root and check both play links above. Keep local saves and signing material out of the site.
+
+The [Windows workflow](.github/workflows/build-windows-exe.yml) runs manually or on a `v*` tag. It uploads a test ZIP to Actions. For a release, verify both platform builds, create checksums for the final ZIPs and attach them to the matching GitHub release. Update the download links and state the signing status for each platform.
 
 ## Desktop builds
 
@@ -80,7 +95,7 @@ npm run check
 npm test
 ```
 
-Expanded equivalents:
+Individual syntax checks:
 
 ```bash
 node --check src/main.js
@@ -108,20 +123,21 @@ Version-one priorities from here:
 - extend the deterministic smoke harness with more targeted state cases
 - separate rendering-only state from game rules even further
 
-Start flow:
+### Starting a run
 
-1. Wait through the `WIZCORP ENTERTAINMENT` boot screen.
-2. Use `Choose Your Table` on the title screen to pick `Arcane Table`, `Ninefold`, or `Wizard Spades`.
-3. Optionally set a seed, start the `Daily Run`, enable `Chaos Mode`, or enable debug tools.
-4. Press `PLAY` for a custom run or `DAILY RUN` for the date-seeded challenge.
+Click or press a key to skip the splash. Use the arrows to choose a table, then Enter or **Play** to start. Choose **Continue** first if you want to finish a saved run.
 
 ## Tables
 
-- `Arcane Table`: 3-card poker-lite with betting, mana, and a 22-spell sabotage deck.
+- `Rune Poker`: 3-card poker-lite with betting, mana, and a 22-spell sabotage deck.
 - `Ninefold`: a color and number game with one rotating magical table rule each hand.
 - `Wizard Spades`: a compact 3-trick Spades ladder with bidding, trump moons, and exact-contract scoring.
 
 ## How To Play
+
+For Ninefold, match a color or rank or use the rule of nine above. In Wizard Spades, bid how many of the three tricks you expect to win. Follow suit when possible. Moons are trump. Aim to hit your bid exactly.
+
+### Rune Poker
 
 - Each round deals 3 private cards to every player.
 - Everyone antes 1 chip.
@@ -146,7 +162,7 @@ Start flow:
 ## Controls
 
 - `PLAY`: begin a fresh run from the selected table.
-- `CONTINUE ...`: resume the most recent unfinished local autosave for the currently saved table.
+- `CONTINUE`: resume the most recent unfinished local autosave for the currently saved table.
 - `DAILY RUN`: begin the current date-seeded challenge run with 3 fixed mutators.
 - `HOW TO PLAY` or `HELP`: open the tutorial overlay.
 - `CODEX`: open the quick glossary for statuses and run systems.
@@ -196,15 +212,9 @@ Debug controls:
 - `REDRAW SPELLS`: deals a fresh spell hand.
 - `REVEAL CARDS`: toggles all private hands face-up for testing.
 
-## PS2 Presentation Pass
+## Graphics
 
-- Fake boot splash: `WIZCORP ENTERTAINMENT` plus a 3-beep startup jingle
-- 480x360 low-resolution renderer stretched with pixelated scaling
-- Hard-cut camera switching with multiple preset angles and occasional wrong-angle glitches
-- Low-poly octagonal table, flat-shaded room, dithered shadow circle, muddy PS2 fog
-- Low-poly wizard figurines with simple 4-frame idle wobble and spell-cast pose
-- Pixel-art spell sprites and floating table text
-- Pixel-font HUD with flashing name box and mana orb row
+The tavern renders at up to 512 pixels high. Cards and interface text stay at display resolution. Adjust UI scale and reduced flash in the settings drawer.
 
 ## Hand Ranking
 
@@ -249,12 +259,11 @@ UI support:
 
 ## Replay Extras
 
-- Title screen with `START MATCH`, tutorial access, seed entry, `Chaos Mode`, and debug toggle.
+- Title screen with `PLAY`, tutorial access, seed entry, `Chaos Mode`, and debug toggle.
 - Fresh runs now begin with a small opening spell draft so the player gets early agency immediately.
 - Title screen now also includes a `DAILY RUN` start path for a date-seeded challenge mode.
 - The title screen stores a lightweight local profile and remembers your most recent run clear.
 - The title screen can resume an unfinished run from local autosave.
-- The title screen includes `Choose Your Table`, with `Arcane Table`, `Ninefold`, and `Wizard Spades` currently playable.
 - Round transition banner between phases and end-of-round summary modal with streak tracking.
 - Each table now gets a stronger intro banner the first time you arrive there in a run.
 - Post-win relic drafting gives runs a stronger build identity without changing the core poker loop.
